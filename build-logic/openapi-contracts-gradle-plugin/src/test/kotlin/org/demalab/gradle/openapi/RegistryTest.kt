@@ -15,6 +15,7 @@ import org.junit.jupiter.api.io.TempDir
 import java.io.File
 import java.net.InetAddress
 import java.net.InetSocketAddress
+import java.net.ServerSocket
 import java.util.UUID
 import java.util.concurrent.TimeUnit
 
@@ -124,6 +125,13 @@ class RegistryTest {
         } finally {
             server.stop(0)
         }
+    }
+
+    @Test
+    fun `unreachable registry fails with the url`() {
+        val port = ServerSocket(0, 0, InetAddress.getLoopbackAddress()).use { it.localPort }
+        val failure = runCatching { published(repository("http://127.0.0.1:$port/api/packages/maven"), contract(version()), "ru.easyway.contracts") }.exceptionOrNull()
+        assertThat(failure?.message.orEmpty().contains("127.0.0.1:$port/api/packages/maven/ru/easyway/contracts/"), "Failure did not name the unreachable url").isTrue()
     }
 
     @Test

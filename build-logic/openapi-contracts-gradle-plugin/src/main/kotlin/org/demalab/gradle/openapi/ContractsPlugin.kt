@@ -83,7 +83,11 @@ abstract class ContractsPlugin : Plugin<Project> {
             pom.withXml { asNode().apply { appendBom(); appendDependencies() } }
         }
         tasks.withType<PublishToMavenRepository>().matching { it.publication.name == contract.name }.configureEach {
-            onlyIf { !published(repository, contract, group).also { skip -> if (skip) logger.lifecycle("Contract ${contract.artifact}:${contract.version} is already in ${repository.name}, skipped") } }
+            val location = location(repository, contract, group)
+            val header = header(repository)
+            val label = "${contract.artifact}:${contract.version} is already in ${repository.name}"
+            val version = contract.version
+            onlyIf { unpublished(location, header, version, label) }
         }
     }
 
