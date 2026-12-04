@@ -22,7 +22,7 @@ class ContractsRegistryFunctionalTest {
 
     private fun word() = "a" + UUID.randomUUID().toString().take(6).filter { it.isLetter() }
 
-    private fun publish(dir: File, registry: File, vararg flags: String): String {
+    private fun run(dir: File, registry: File, repository: String, vararg arguments: String): String {
         val product = word()
         val service = word()
         val name = product + service.replaceFirstChar { it.uppercase() }
@@ -42,6 +42,7 @@ class ContractsRegistryFunctionalTest {
                     maven {
                         name = "registry"
                         url = uri("${registry.toURI()}")
+                        $repository
                     }
                 }
             }
@@ -58,14 +59,22 @@ class ContractsRegistryFunctionalTest {
             .withProjectDir(dir)
             .withPluginClasspath()
             .withArguments(
-                "publish${title}PublicationToRegistryRepository",
+                *arguments.map { it.replace("PUBLISH", "publish${title}PublicationToRegistryRepository") }.toTypedArray(),
                 "-x", "${name}Jar",
                 "-x", "${name}SourcesJar",
                 "-x", "generatePomFileFor${title}Publication",
-                *flags,
             )
             .build()
             .output
+    }
+
+    private fun publish(dir: File, registry: File, vararg flags: String) = run(dir, registry, "", "PUBLISH", *flags)
+
+    @Test
+    fun `build without a header token still configures`(@TempDir dir: File, @TempDir registry: File) {
+        val repository = "credentials(HttpHeaderCredentials::class) { name = \"Job-Token\" }\n" +
+            "authentication { create<HttpHeaderAuthentication>(\"header\") }"
+        assertThat(run(dir, registry, repository, "help"), "Missing header token broke a non-publish task").contains("BUILD SUCCESSFUL")
     }
 
     @Test

@@ -27,31 +27,33 @@ fun published(repository: MavenArtifactRepository, contract: Contract, group: St
 internal fun location(repository: MavenArtifactRepository, contract: Contract, group: String): String =
     repository.url.toString().trimEnd('/') + "/${group.replace('.', '/')}/${contract.artifact}/maven-metadata.xml"
 
-internal fun header(repository: MavenArtifactRepository): Pair<String, String>? =
+internal fun header(repository: MavenArtifactRepository): Pair<String?, String?>? =
     if (repository.authentication.any { it is HttpHeaderAuthentication }) {
-        repository.getCredentials(HttpHeaderCredentials::class.java).let {
-            requireNotNull(it.name) { "Header credentials of repository ${repository.name} have no name" } to
-                requireNotNull(it.value) { "Header credentials of repository ${repository.name} have no value" }
-        }
+        repository.getCredentials(HttpHeaderCredentials::class.java).let { it.name to it.value }
     } else {
         null
     }
 
-internal fun published(location: String, header: Pair<String, String>?, version: String): Boolean =
+internal fun published(location: String, header: Pair<String?, String?>?, version: String): Boolean =
     metadata(URI.create(location), header)?.let { version in versions(it) } ?: false
 
-internal fun unpublished(location: String, header: Pair<String, String>?, version: String, label: String): Boolean {
+internal fun unpublished(location: String, header: Pair<String?, String?>?, version: String, label: String): Boolean {
     val present = published(location, header, version)
     if (present) Logging.getLogger("org.demalab.gradle.openapi.Registry").lifecycle("Contract $label, skipped")
     return !present
 }
 
-private fun metadata(location: URI, header: Pair<String, String>?): String? =
+private fun metadata(location: URI, header: Pair<String?, String?>?): String? =
     if (location.scheme == "file") File(location).takeIf { it.isFile }?.readText() else download(location, header)
 
-private fun download(location: URI, header: Pair<String, String>?): String? {
+private fun download(location: URI, header: Pair<String?, String?>?): String? {
     val request = HttpRequest.newBuilder(location).timeout(Duration.ofSeconds(30)).GET()
-    header?.let { request.header(it.first, it.second) }
+    header?.let {
+        request.header(
+            requireNotNull(it.first) { "Header credentials for $location have no name" },
+            requireNotNull(it.second) { "Header credentials for $location have no value" },
+        )
+    }
     val client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build()
     val response = try {
         client.send(request.build(), HttpResponse.BodyHandlers.ofString())

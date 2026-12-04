@@ -86,8 +86,7 @@ abstract class ContractsPlugin : Plugin<Project> {
             val location = location(repository, contract, group)
             val header = header(repository)
             val label = "${contract.artifact}:${contract.version} is already in ${repository.name}"
-            val version = contract.version
-            onlyIf { unpublished(location, header, version, label) }
+            onlyIf { unpublished(location, header, contract.version, label) }
         }
     }
 
