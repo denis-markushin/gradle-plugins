@@ -1,5 +1,6 @@
 package org.demalab.gradle.openapi
 
+import groovy.util.Node
 import org.gradle.api.GradleException
 import org.gradle.api.Plugin
 import org.gradle.api.Project
@@ -10,6 +11,8 @@ import org.gradle.api.tasks.bundling.Jar
 import org.gradle.kotlin.dsl.create
 import org.gradle.kotlin.dsl.getByType
 import org.gradle.kotlin.dsl.register
+import org.jetbrains.kotlin.gradle.dsl.KotlinJvmProjectExtension
+import org.openapitools.generator.gradle.plugin.tasks.GenerateTask
 
 /**
  * +----------------------------------------------------------+
@@ -28,18 +31,38 @@ abstract class ContractsPlugin : Plugin<Project> {
         settings.packageRoot.convention(settings.group)
         afterEvaluate {
             if (!settings.group.isPresent) throw GradleException("Property openapiContracts.group is not set in project $path")
-            contracts(settings.root.get().asFile).forEach { register(it, settings.group.get()) }
+            contracts(settings.root.get().asFile).forEach { register(it, settings.group.get(), settings.packageRoot.get()) }
         }
     }
 
-    private fun Project.register(contract: Contract, group: String) {
+    private fun Project.register(contract: Contract, group: String, packageRoot: String) {
         val sourceSet = extensions.getByType<SourceSetContainer>().create(contract.name)
+        val output = layout.buildDirectory.dir("generated/openapi/${contract.product}-${contract.service}")
+        val generate = tasks.register<GenerateTask>("${contract.name}Generate") {
+            generatorName.set(Generator.NAME)
+            inputSpec.set(contract.spec.absolutePath)
+            outputDir.set(output)
+            apiPackage.set(contract.pkg(packageRoot) + ".api")
+            modelPackage.set(contract.pkg(packageRoot) + ".model")
+            configOptions.set(Generator.options())
+            globalProperties.set(Generator.properties())
+            generateApiDocumentation.set(false)
+            generateModelDocumentation.set(false)
+            generateApiTests.set(false)
+            generateModelTests.set(false)
+        }
+        extensions.getByType<KotlinJvmProjectExtension>().sourceSets.getByName(contract.name).kotlin.srcDir(output.map { it.dir("src/main/kotlin") })
+        tasks.named("compile${contract.name.replaceFirstChar { it.uppercase() }}Kotlin") { dependsOn(generate) }
+        dependencies.add("${contract.name}Implementation", dependencies.platform(VersionCatalog.SPRING_BOOT_BOM_DEP))
+        RUNTIME.forEach { dependencies.add("${contract.name}Implementation", it) }
         val jar = tasks.register<Jar>("${contract.name}Jar") {
             archiveBaseName.set(contract.artifact)
             archiveVersion.set(contract.version)
             from(sourceSet.output)
         }
         val sources = tasks.register<Jar>("${contract.name}SourcesJar") {
+            dependsOn(generate)
+            from(output.map { it.dir("src/main/kotlin") })
             archiveBaseName.set(contract.artifact)
             archiveVersion.set(contract.version)
             archiveClassifier.set("sources")
@@ -51,6 +74,34 @@ abstract class ContractsPlugin : Plugin<Project> {
             version = contract.version
             artifact(jar)
             artifact(sources)
+            pom.withXml { asNode().apply { appendBom(); appendDependencies() } }
         }
+    }
+
+    private fun Node.appendBom() {
+        val (group, artifact, version) = VersionCatalog.SPRING_BOOT_BOM_DEP.split(":")
+        appendNode("dependencyManagement").appendNode("dependencies").appendNode("dependency").apply {
+            appendNode("groupId", group)
+            appendNode("artifactId", artifact)
+            appendNode("version", version)
+            appendNode("type", "pom")
+            appendNode("scope", "import")
+        }
+    }
+
+    private fun Node.appendDependencies() {
+        val dependencies = appendNode("dependencies")
+        RUNTIME.forEach { coordinates ->
+            val (group, artifact) = coordinates.split(":")
+            dependencies.appendNode("dependency").apply {
+                appendNode("groupId", group)
+                appendNode("artifactId", artifact)
+                appendNode("scope", "compile")
+            }
+        }
+    }
+
+    private companion object {
+        val RUNTIME = listOf("org.springframework:spring-web", "com.fasterxml.jackson.core:jackson-annotations")
     }
 }

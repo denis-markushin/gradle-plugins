@@ -13,7 +13,7 @@ mapstruct = "1.6.3"
 mapstruct-spring = "2.0.0"
 jooq = "3.19.37"
 dema-jooq-liquibase-tc = "7.0.0"
-openapi-generator = "7.14.0"
+openapi-generator = "7.28.0"
 snakeyaml = "2.7"
 
 # Test
@@ -29,6 +29,8 @@ kover = "0.9.11"
 cloud-dependencies = { module = "org.springframework.cloud:spring-cloud-dependencies", version.ref = "spring-cloud" }
 netflix-dgs-dependencies = { module = "com.netflix.graphql.dgs:graphql-dgs-platform-dependencies", version.ref = "netflix-dgs" }
 
+spring-boot-dependencies = { module = "org.springframework.boot:spring-boot-dependencies", version.ref = "spring-boot" }
+
 # Map Struct related
 mapstruct-core = { module = "org.mapstruct:mapstruct", version.ref = "mapstruct" }
 mapstruct-processor = { module = "org.mapstruct:mapstruct-processor", version.ref = "mapstruct" }
@@ -40,7 +42,6 @@ jcabiAspects = { module = "com.jcabi:jcabi-aspects", version = "0.26.0" }
 aspectjrt = { module = "org.aspectj:aspectjrt", version = "1.9.25.1" }
 jooq-codegen = { module = "org.jooq:jooq-codegen", version.ref = "jooq" }
 jgit = { module = "org.eclipse.jgit:org.eclipse.jgit", version = "7.7.1.202607240634-r" }
-openapi-generator-gradle-plugin = { module = "org.openapitools:openapi-generator-gradle-plugin", version.ref = "openapi-generator" }
 snakeyaml = { module = "org.yaml:snakeyaml", version.ref = "snakeyaml" }
 dema-jooq-liquibase-tc = { module = "org.demalab:jooq-liquibase-testcontainer", version.ref = "dema-jooq-liquibase-tc" }
 dema-graphql-starter = { module = "org.demalab:graphql-dgs-starter" }
@@ -66,6 +67,7 @@ plugin-publish = { id = "com.gradle.plugin-publish", version = "2.1.1" }
 buildconfig = { id = "com.github.gmazzo.buildconfig", version = "6.0.10" }
 spotless = { id = "com.diffplug.spotless", version = "8.10.0" }
 jooq-codegen = { id = "org.jooq.jooq-codegen-gradle", version.ref = "jooq" }
+openapi-generator = { id = "org.openapi.generator", version.ref = "openapi-generator" }
 vercraft = { id = "com.akuleshov7.vercraft.plugin-gradle", version = "0.8.0" }
 vanniktechMavenPublish = { id = "com.vanniktech.maven.publish", version = "0.37.0" }
 kover = { id = "org.jetbrains.kotlinx.kover", version.ref = "kover" }

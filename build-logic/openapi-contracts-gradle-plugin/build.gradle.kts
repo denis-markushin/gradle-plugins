@@ -1,8 +1,26 @@
 import org.gradle.plugin.compatibility.compatibility
 
+plugins {
+    alias(libs.plugins.buildconfig)
+}
+
+buildConfig {
+    className("VersionCatalog")
+    packageName("org.demalab.gradle.openapi")
+    useKotlinOutput { internalVisibility = true }
+
+    buildConfigField("OPENAPI_GENERATOR_VERSION", libs.versions.openapi.generator.get())
+    buildConfigField("SPRING_BOOT_BOM_DEP", libs.spring.boot.dependencies.get().toString())
+}
+
 dependencies {
     implementation(project(":kotlin"))
+    implementation(plugin(libs.plugins.openapi.generator))
     implementation(libs.snakeyaml)
+}
+
+internal fun plugin(provider: Provider<PluginDependency>) = with(provider.get()) {
+    "$pluginId:$pluginId.gradle.plugin:$version"
 }
 
 gradlePlugin {
