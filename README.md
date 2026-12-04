@@ -24,6 +24,7 @@ the [Gradle Plugin Portal](https://plugins.gradle.org/u/dmarkushin).
 | [`org.demalab.spotless`](build-logic/spotless/README.md)                       | Spotless code formatting convention plugin                                     |
 | [`org.demalab.jcabi`](build-logic/jcabi-gradle-plugin/README.md)               | Wires jcabi-aspects AspectJ post-compile weaving into your build               |
 | [`org.demalab.jooq-codegen`](build-logic/jooq-codegen-gradle-plugin/README.md) | Generates jOOQ sources from a Liquibase changelog via Testcontainers           |
+| [`org.demalab.openapi-contracts`](build-logic/openapi-contracts-gradle-plugin/README.md) | Publishes every OpenAPI spec under a docs tree as its own versioned client artifact |
 
 ## Quick start
 
