@@ -68,8 +68,5 @@ subprojects {
 
     tasks.withType<Test>().configureEach {
         useJUnitPlatform()
-        doLast {
-            delete(temporaryDir.listFiles { file -> file.name.startsWith("junit-") })
-        }
     }
 }
