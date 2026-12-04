@@ -4,9 +4,12 @@ import assertk.assertThat
 import assertk.assertions.contains
 import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
+import assertk.assertions.isFalse
+import org.gradle.api.internal.TaskInternal
 import org.gradle.api.internal.project.ProjectInternal
 import org.gradle.api.publish.PublishingExtension
 import org.gradle.api.publish.maven.MavenPublication
+import org.gradle.api.publish.maven.tasks.PublishToMavenRepository
 import org.gradle.testfixtures.ProjectBuilder
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
@@ -33,9 +36,10 @@ class ContractsPluginTest {
         return dir
     }
 
-    private fun project(dir: File, group: String?): ProjectInternal {
+    private fun project(dir: File, group: String?, registry: File? = null): ProjectInternal {
         val project = ProjectBuilder.builder().withProjectDir(dir).build() as ProjectInternal
         project.plugins.apply("org.demalab.openapi-contracts")
+        registry?.let { root -> project.extensions.getByType(PublishingExtension::class.java).repositories.maven { setUrl(root.toURI()) } }
         group?.let { project.extensions.getByType(ContractsExtension::class.java).group.set(it) }
         project.evaluate()
         return project
@@ -101,6 +105,18 @@ class ContractsPluginTest {
     fun `underscore service directories are skipped`(@TempDir dir: File) {
         val contracts = contracts(workspace(dir, mapOf("${word()}/_${word()}" to "1.0.0")).resolve("docs/microservices"))
         assertThat(contracts, "Underscore service directory was taken as a contract").isEmpty()
+    }
+
+    @Test
+    fun `publishing is skipped for a version the registry already has`(@TempDir dir: File, @TempDir registry: File) {
+        val product = word()
+        val service = word()
+        val metadata = File(registry, "ru/easyway/contracts/$product-$service-client/maven-metadata.xml")
+        metadata.parentFile.mkdirs()
+        metadata.writeText("<metadata><versioning><versions><version>1.2.3</version></versions></versioning></metadata>")
+        val project = project(workspace(dir, mapOf("$product/$service" to "1.2.3")), "ru.easyway.contracts", registry)
+        val task = project.tasks.withType(PublishToMavenRepository::class.java).single() as TaskInternal
+        assertThat(task.onlyIf.isSatisfiedBy(task), "Publish task would upload a version the registry already has").isFalse()
     }
 
     private fun messages(failure: Throwable?): String = generateSequence(failure) { it.cause }.joinToString(" ") { it.message.orEmpty() }
