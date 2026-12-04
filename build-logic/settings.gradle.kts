@@ -24,6 +24,7 @@ include(
     "jooq-codegen-gradle-plugin",
     "kotlin",
     "kotlin-library",
+    "openapi-contracts-gradle-plugin",
     "spotless",
     "spring-service",
 )
