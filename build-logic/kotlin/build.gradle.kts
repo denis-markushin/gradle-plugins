@@ -30,7 +30,7 @@ gradlePlugin {
             description = """
                 Opinionated convention plugin that applies and configures the Kotlin JVM toolchain,
                 compiler arguments (-Xjsr305=strict, -Xemit-jvm-type-annotations, allWarningsAsErrors),
-                javaParameters, and standard repositories (mavenLocal, mavenCentral).
+                and javaParameters. Repositories stay in settings.gradle.kts.
                 Used as a shared foundation by kotlin-library and spring-service convention plugins.
             """.trimIndent()
             implementationClass = "org.demalab.gradle.KotlinPlugin"

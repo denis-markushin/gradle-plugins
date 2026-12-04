@@ -14,7 +14,7 @@ A lightweight convention plugin for reusable Kotlin library projects.
 
 | Area                | Details                                                                                                                               |
 |---------------------|---------------------------------------------------------------------------------------------------------------------------------------|
-| **Kotlin baseline** | JVM toolchain, compiler args, and repositories are inherited from [`org.demalab.kotlin`](../kotlin/README.md) (applied automatically) |
+| **Kotlin baseline** | JVM toolchain and compiler args are inherited from [`org.demalab.kotlin`](../kotlin/README.md) (applied automatically) |
 | **Java**            | `java-library` plugin applied; `-sources.jar` and `-javadoc.jar` artifacts produced                                                   |
 | **Publishing**      | `maven-publish` applied; `mavenJava` publication created from the `java` component                                                    |
 | **Coverage**        | Kover on `check` with generated code excluded — inherited from [`org.demalab.kotlin`](../kotlin/README.md#coverage)                   |

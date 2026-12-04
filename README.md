@@ -20,7 +20,7 @@ the [Gradle Plugin Portal](https://plugins.gradle.org/u/dmarkushin).
 |--------------------------------------------------------------------------------|--------------------------------------------------------------------------------|
 | [`org.demalab.spring-service`](build-logic/spring-service/README.md)           | Convention plugin for production-ready Spring Boot microservices               |
 | [`org.demalab.kotlin-library`](build-logic/kotlin-library/README.md)           | Convention plugin for Kotlin library projects                                  |
-| [`org.demalab.kotlin`](build-logic/kotlin/README.md)                           | Foundational Kotlin convention plugin (toolchain, compiler args, repositories) |
+| [`org.demalab.kotlin`](build-logic/kotlin/README.md)                           | Foundational Kotlin convention plugin (toolchain, compiler args)               |
 | [`org.demalab.spotless`](build-logic/spotless/README.md)                       | Spotless code formatting convention plugin                                     |
 | [`org.demalab.jcabi`](build-logic/jcabi-gradle-plugin/README.md)               | Wires jcabi-aspects AspectJ post-compile weaving into your build               |
 | [`org.demalab.jooq-codegen`](build-logic/jooq-codegen-gradle-plugin/README.md) | Generates jOOQ sources from a Liquibase changelog via Testcontainers           |
@@ -28,7 +28,17 @@ the [Gradle Plugin Portal](https://plugins.gradle.org/u/dmarkushin).
 
 ## Quick start
 
-All plugins are published to the Gradle Plugin Portal, so no extra repository is needed:
+All plugins are published to the Gradle Plugin Portal, so no extra plugin repository is needed. The plugins declare no
+dependency repositories: list them in `settings.gradle.kts`.
+
+```kotlin
+// settings.gradle.kts
+dependencyResolutionManagement {
+  repositories {
+    mavenCentral()
+  }
+}
+```
 
 ```kotlin
 // build.gradle.kts

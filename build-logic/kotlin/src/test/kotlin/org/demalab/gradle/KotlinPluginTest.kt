@@ -1,7 +1,7 @@
 package org.demalab.gradle
 
 import assertk.assertThat
-import assertk.assertions.contains
+import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
 import assertk.assertions.isTrue
 import org.demalab.gradle.kotlinlibrary.VersionCatalog
@@ -24,19 +24,9 @@ class KotlinPluginTest {
     }
 
     @Test
-    fun `plugin configures mavenCentral repository`() {
+    fun `plugin declares no project repositories`() {
         val project = buildProject()
-
-        val repoNames = project.repositories.map { it.name }
-        assertThat(repoNames).contains("MavenRepo")
-    }
-
-    @Test
-    fun `plugin configures mavenLocal repository`() {
-        val project = buildProject()
-
-        val repoNames = project.repositories.map { it.name }
-        assertThat(repoNames).contains("MavenLocal")
+        assertThat(project.repositories.map { it.name }, "plugin hides repositories declared in settings").isEmpty()
     }
 
     @Test
