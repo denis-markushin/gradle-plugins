@@ -4,6 +4,7 @@ import groovy.util.Node
 import org.gradle.api.GradleException
 import org.gradle.api.Plugin
 import org.gradle.api.Project
+import org.gradle.api.artifacts.repositories.MavenArtifactRepository
 import org.gradle.api.publish.PublishingExtension
 import org.gradle.api.publish.maven.MavenPublication
 import org.gradle.api.publish.maven.tasks.PublishToMavenRepository
@@ -12,6 +13,7 @@ import org.gradle.api.tasks.SourceSetContainer
 import org.gradle.api.tasks.bundling.Jar
 import org.gradle.kotlin.dsl.create
 import org.gradle.kotlin.dsl.getByType
+import org.gradle.kotlin.dsl.named
 import org.gradle.kotlin.dsl.register
 import org.gradle.kotlin.dsl.withType
 import org.jetbrains.kotlin.gradle.dsl.KotlinJvmProjectExtension
@@ -60,7 +62,7 @@ abstract class ContractsPlugin : Plugin<Project> {
         }
         extensions.getByType<KotlinJvmProjectExtension>().sourceSets.getByName(contract.name).kotlin
             .srcDir(output.map { it.dir("src/main/kotlin") })
-        tasks.named("compile${contract.name.replaceFirstChar { it.uppercase() }}Kotlin") { dependsOn(generate) }
+        tasks.named("compile${cap(contract.name)}Kotlin") { dependsOn(generate) }
         dependencies.add("${contract.name}Implementation", dependencies.platform(VersionCatalog.SPRING_BOOT_BOM_DEP))
         RUNTIME.forEach { dependencies.add("${contract.name}Implementation", it) }
         val jar = tasks.register<Jar>("${contract.name}Jar") {
@@ -84,13 +86,18 @@ abstract class ContractsPlugin : Plugin<Project> {
             artifact(sources)
             pom.withXml { asNode().apply { appendBom(); appendDependencies() } }
         }
-        tasks.withType<PublishToMavenRepository>().matching { it.publication.name == contract.name }.configureEach {
-            val location = location(repository, contract, group)
-            val header = header(repository)
-            val label = "${contract.artifact}:${contract.version} is already in ${repository.name}"
-            onlyIf { unpublished(location, header, contract.version, label) }
+        extensions.getByType<PublishingExtension>().repositories.withType<MavenArtifactRepository>().configureEach {
+            val repository = this
+            tasks.named<PublishToMavenRepository>("publish${cap(contract.name)}PublicationTo${cap(repository.name)}Repository") {
+                val location = location(repository, contract, group)
+                val header = header(repository)
+                val label = "${contract.artifact}:${contract.version} is already in ${repository.name}"
+                onlyIf { unpublished(location, header, contract.version, label) }
+            }
         }
     }
+
+    private fun cap(text: String): String = text.replaceFirstChar { it.uppercase() }
 
     private fun Node.appendBom() {
         val (group, artifact, version) = VersionCatalog.SPRING_BOOT_BOM_DEP.split(":")
