@@ -184,7 +184,7 @@ class ContractsFunctionalTest {
     fun `generation writes no supporting files`(@TempDir dir: File) {
         val product = word()
         build(dir, product, "demo", "1.0.0")
-        val names = File(dir, "build/generated/openapi/$product-demo").listFiles().orEmpty().map { it.name }
+        val names = checkNotNull(File(dir, "build/generated/openapi/$product-demo").listFiles()) { "Generated directory is missing for $product" }.map { it.name }
         assertThat(names, "Generation wrote supporting files").containsNone("gradlew", "pom.xml", "README.md")
     }
 }
