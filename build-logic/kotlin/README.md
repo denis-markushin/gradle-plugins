@@ -7,8 +7,7 @@
 - [Installation](#installation)
 - [Coverage](#coverage)
 
-A foundational Kotlin convention plugin. Applies `org.jetbrains.kotlin.jvm` and configures the JVM toolchain, compiler arguments, and
-standard repositories. It is the shared baseline used by `org.demalab.kotlin-library` and
+A foundational Kotlin convention plugin. Applies `org.jetbrains.kotlin.jvm` and configures the JVM toolchain and compiler arguments. It is the shared baseline used by `org.demalab.kotlin-library` and
 `org.demalab.spring-service`; you can also apply it directly to any Kotlin/JVM project that does not need the higher-level
 conventions.
 
@@ -21,7 +20,7 @@ conventions.
 | **Kotlin plugin** | Applies `org.jetbrains.kotlin.jvm`                                                                                                                |
 | **Toolchain**     | JVM toolchain set to Java 25                                                                                                                      |
 | **Compiler args** | `-Xjsr305=strict`, `-Xemit-jvm-type-annotations`, `javaParameters=true`, `allWarningsAsErrors=true` |
-| **Repositories**  | `mavenLocal()`, `mavenCentral()` (in that order)                                                                                                  |
+| **Repositories**  | None: declare them in `dependencyResolutionManagement` of `settings.gradle.kts`                                                                   |
 | **Coverage**      | Kover applied; XML (JaCoCo schema, `build/reports/kover/report.xml`) and log reports run on `check`; generated code excluded (see [Coverage](#coverage)) |
 
 ---

@@ -1,7 +1,7 @@
 package org.demalab.gradle
 
-import assertk.assertAll
 import assertk.assertThat
+import assertk.assertions.isEmpty
 import assertk.assertions.isTrue
 import org.gradle.testfixtures.ProjectBuilder
 import org.junit.jupiter.api.Test
@@ -49,13 +49,8 @@ class LibraryPluginTest {
     }
 
     @Test
-    fun `plugin configures mavenCentral and mavenLocal repositories`() {
+    fun `plugin declares no project repositories`() {
         val project = buildProject()
-
-        val repoNames = project.repositories.map { it.name }
-        assertAll {
-            assertThat(repoNames.contains("MavenRepo")).isTrue()
-            assertThat(repoNames.contains("MavenLocal")).isTrue()
-        }
+        assertThat(project.repositories.map { it.name }, "plugin hides repositories declared in settings").isEmpty()
     }
 }
