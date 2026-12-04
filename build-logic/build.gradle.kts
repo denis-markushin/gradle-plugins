@@ -66,7 +66,17 @@ subprojects {
         "testRuntimeOnly"(junitLauncherDep)
     }
 
+    val purge = tasks.register("purgeTestRoot") {
+        val root = layout.buildDirectory.dir("tmp/test").get().asFile
+        doLast {
+            // shortcut: Kotlin daemons spawned by TestKit keep their log open here, so the root survives until they exit
+            root.walkBottomUp().forEach { it.setWritable(true); it.delete() }
+            if (root.exists()) logger.warn("Test root {} keeps files held by other processes", root)
+        }
+    }
     tasks.withType<Test>().configureEach {
         useJUnitPlatform()
+        systemProperty("org.gradle.testkit.dir", layout.buildDirectory.dir("test-kit").get().asFile.absolutePath)
+        finalizedBy(purge)
     }
 }
