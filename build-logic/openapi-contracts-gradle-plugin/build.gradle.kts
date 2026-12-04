@@ -17,6 +17,7 @@ dependencies {
     implementation(project(":kotlin"))
     implementation(plugin(libs.plugins.openapi.generator))
     implementation(libs.snakeyaml)
+    implementation(libs.jgit)
 }
 
 internal fun plugin(provider: Provider<PluginDependency>) = with(provider.get()) {

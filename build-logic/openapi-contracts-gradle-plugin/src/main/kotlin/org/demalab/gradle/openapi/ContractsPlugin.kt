@@ -29,6 +29,11 @@ abstract class ContractsPlugin : Plugin<Project> {
         val settings = extensions.create<ContractsExtension>(ContractsExtension.NAME)
         settings.root.convention(layout.projectDirectory.dir("docs/microservices"))
         settings.packageRoot.convention(settings.group)
+        tasks.register<VerifyVersionsTask>("verifyContractVersions") {
+            base.set(providers.gradleProperty("base"))
+            root.set(settings.root)
+            directory.set(layout.projectDirectory)
+        }
         afterEvaluate {
             if (!settings.group.isPresent) throw GradleException("Property openapiContracts.group is not set in project $path")
             contracts(settings.root.get().asFile).forEach { register(it, settings.group.get(), settings.packageRoot.get()) }

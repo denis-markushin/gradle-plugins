@@ -41,11 +41,13 @@ fun contracts(root: File): List<Contract> =
 private fun directories(parent: File): List<File> =
     parent.listFiles { file -> file.isDirectory && !file.name.startsWith("_") }.orEmpty().sortedBy { it.name }
 
-private fun version(spec: File): String {
-    val document = spec.reader().use { Yaml().compose(it) } as? MappingNode
+private fun version(spec: File): String = version(spec.readText(), spec.path)
+
+internal fun version(text: String, origin: String): String {
+    val document = Yaml().compose(text.reader()) as? MappingNode
     val info = document?.let { child(it, "info") } as? MappingNode
     val version = info?.let { child(it, "version") } as? ScalarNode
-    return version?.value ?: error("Spec has no info version: ${spec.path}")
+    return version?.value ?: error("Spec has no info version: $origin")
 }
 
 private fun child(node: MappingNode, key: String): Node? =
