@@ -1,11 +1,8 @@
 package org.demalab.gradle.openapi
 
 /**
- * +----------------------------------------------------------+
- * | Fixed openapi-generator settings shared by every spec:   |
- * | a blocking Spring HTTP interface client on Jackson 3,    |
- * | with nothing generated that the compiler does not need.  |
- * +----------------------------------------------------------+
+ * Fixed openapi-generator settings shared by every spec: a blocking Spring HTTP interface client on
+ * Jackson 3, with nothing generated that the compiler does not need.
  */
 internal object Generator {
 

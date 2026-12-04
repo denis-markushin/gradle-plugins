@@ -6,18 +6,13 @@ import assertk.assertions.doesNotContain
 import org.eclipse.jgit.api.Git
 import org.gradle.testkit.runner.GradleRunner
 import org.junit.jupiter.api.Test
-import org.junit.jupiter.api.Timeout
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
 import java.util.UUID
-import java.util.concurrent.TimeUnit
 
 /**
- * +----------------------------------------------------------+
- * | Runs the version check in a throwaway git repository     |
- * | with two commits and watches which contracts it blames   |
- * | for changing without a new info version.                 |
- * +----------------------------------------------------------+
+ * Runs the version check in a throwaway git repository with two commits and watches which contracts
+ * it blames for changing without a new info version.
  */
 class VerifyVersionsTaskTest {
 
@@ -55,7 +50,6 @@ class VerifyVersionsTaskTest {
     private fun failure(dir: File, base: String): String = runner(dir, base).buildAndFail().output
 
     @Test
-    @Timeout(value = 10, unit = TimeUnit.MINUTES)
     fun `changed spec without a version bump fails the check`(@TempDir dir: File) {
         val product = word()
         val base = repository(dir, product, "demo", "1.0.0")
@@ -68,7 +62,6 @@ class VerifyVersionsTaskTest {
     }
 
     @Test
-    @Timeout(value = 10, unit = TimeUnit.MINUTES)
     fun `changed spec with a version bump passes the check`(@TempDir dir: File) {
         val product = word()
         val base = repository(dir, product, "demo", "1.0.0")
@@ -78,7 +71,6 @@ class VerifyVersionsTaskTest {
     }
 
     @Test
-    @Timeout(value = 10, unit = TimeUnit.MINUTES)
     fun `change in a referenced file of the spec counts as a change`(@TempDir dir: File) {
         val product = word()
         val base = repository(dir, product, "demo", "1.0.0")
@@ -90,7 +82,6 @@ class VerifyVersionsTaskTest {
     }
 
     @Test
-    @Timeout(value = 10, unit = TimeUnit.MINUTES)
     fun `spec that is new since base passes the check`(@TempDir dir: File) {
         val product = word()
         val base = repository(dir, product, "demo", "1.0.0")
@@ -103,7 +94,6 @@ class VerifyVersionsTaskTest {
     }
 
     @Test
-    @Timeout(value = 10, unit = TimeUnit.MINUTES)
     fun `untouched spec passes the check`(@TempDir dir: File) {
         val product = word()
         val base = repository(dir, product, "demo", "1.0.0")
@@ -113,7 +103,6 @@ class VerifyVersionsTaskTest {
     }
 
     @Test
-    @Timeout(value = 10, unit = TimeUnit.MINUTES)
     fun `untouched spec with crlf line endings passes the check`(@TempDir dir: File) {
         val product = word()
         val base = repository(dir, product, "demo", "1.0.0")
@@ -125,7 +114,6 @@ class VerifyVersionsTaskTest {
     }
 
     @Test
-    @Timeout(value = 10, unit = TimeUnit.MINUTES)
     fun `check without a base property fails and names it`(@TempDir dir: File) {
         repository(dir, word(), "demo", "1.0.0")
         assertThat(

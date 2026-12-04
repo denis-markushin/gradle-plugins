@@ -18,11 +18,8 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinJvmProjectExtension
 import org.openapitools.generator.gradle.plugin.tasks.GenerateTask
 
 /**
- * +----------------------------------------------------------+
- * | Turns every OpenAPI spec under the docs tree into its    |
- * | own source set, jars and Maven publication, so each      |
- * | service contract is released as a separate artifact.     |
- * +----------------------------------------------------------+
+ * Turns every OpenAPI spec under the docs tree into its own source set, jars and Maven publication,
+ * so each service contract is released as a separate artifact.
  */
 abstract class ContractsPlugin : Plugin<Project> {
 

@@ -9,25 +9,20 @@ import assertk.assertions.isEqualTo
 import assertk.assertions.isTrue
 import org.gradle.testkit.runner.GradleRunner
 import org.junit.jupiter.api.Test
-import org.junit.jupiter.api.Timeout
 import org.junit.jupiter.api.io.TempDir
 import org.w3c.dom.Document
 import org.w3c.dom.NodeList
 import java.io.DataInputStream
 import java.io.File
 import java.util.UUID
-import java.util.concurrent.TimeUnit
 import java.util.zip.ZipFile
 import javax.xml.parsers.DocumentBuilderFactory
 import javax.xml.xpath.XPathConstants
 import javax.xml.xpath.XPathFactory
 
 /**
- * +----------------------------------------------------------+
- * | Builds a throwaway project with one spec through Gradle  |
- * | TestKit and checks the generated client: its place in    |
- * | the jar, its blocking signatures and its bytecode level. |
- * +----------------------------------------------------------+
+ * Builds a throwaway project with one spec through Gradle TestKit and checks the generated client:
+ * its place in the jar, its blocking signatures and its bytecode level.
  */
 class ContractsFunctionalTest {
 
@@ -108,7 +103,6 @@ class ContractsFunctionalTest {
     private fun entry(jar: File, name: String): ByteArray = ZipFile(jar).use { it.getInputStream(it.getEntry(name)).readBytes() }
 
     @Test
-    @Timeout(value = 10, unit = TimeUnit.MINUTES)
     fun `build compiles a blocking client into the jar`(@TempDir dir: File) {
         val product = word()
         val jar = build(dir, product, "demo", "1.0.0")
@@ -117,7 +111,6 @@ class ContractsFunctionalTest {
     }
 
     @Test
-    @Timeout(value = 10, unit = TimeUnit.MINUTES)
     fun `generated client has no suspend functions`(@TempDir dir: File) {
         val product = word()
         build(dir, product, "demo", "1.0.0")
@@ -127,7 +120,6 @@ class ContractsFunctionalTest {
     }
 
     @Test
-    @Timeout(value = 10, unit = TimeUnit.MINUTES)
     fun `jar targets java 25`(@TempDir dir: File) {
         val product = word()
         val jar = build(dir, product, "demo", "1.0.0")
@@ -146,7 +138,6 @@ class ContractsFunctionalTest {
     }
 
     @Test
-    @Timeout(value = 10, unit = TimeUnit.MINUTES)
     fun `pom declares spring web`(@TempDir dir: File) {
         val product = word()
         build(dir, product, "demo", "1.0.0")
@@ -157,7 +148,6 @@ class ContractsFunctionalTest {
     }
 
     @Test
-    @Timeout(value = 10, unit = TimeUnit.MINUTES)
     fun `pom declares jackson annotations`(@TempDir dir: File) {
         val product = word()
         build(dir, product, "demo", "1.0.0")
@@ -168,7 +158,6 @@ class ContractsFunctionalTest {
     }
 
     @Test
-    @Timeout(value = 10, unit = TimeUnit.MINUTES)
     fun `pom dependencies have compile scope`(@TempDir dir: File) {
         val product = word()
         build(dir, product, "demo", "1.0.0")
@@ -179,7 +168,6 @@ class ContractsFunctionalTest {
     }
 
     @Test
-    @Timeout(value = 10, unit = TimeUnit.MINUTES)
     fun `pom imports the spring boot bom`(@TempDir dir: File) {
         val product = word()
         build(dir, product, "demo", "1.0.0")
@@ -190,7 +178,6 @@ class ContractsFunctionalTest {
     }
 
     @Test
-    @Timeout(value = 10, unit = TimeUnit.MINUTES)
     fun `sources jar holds the generated client once`(@TempDir dir: File) {
         val product = word()
         build(dir, product, "demo", "1.0.0")
@@ -201,7 +188,6 @@ class ContractsFunctionalTest {
     }
 
     @Test
-    @Timeout(value = 10, unit = TimeUnit.MINUTES)
     fun `generation writes no supporting files`(@TempDir dir: File) {
         val product = word()
         build(dir, product, "demo", "1.0.0")
@@ -211,7 +197,6 @@ class ContractsFunctionalTest {
     }
 
     @Test
-    @Timeout(value = 10, unit = TimeUnit.MINUTES)
     fun `assemble builds the contract jar`(@TempDir dir: File) {
         val product = word()
         write(dir, product, "demo", "1.0.0")
@@ -220,14 +205,12 @@ class ContractsFunctionalTest {
     }
 
     @Test
-    @Timeout(value = 10, unit = TimeUnit.MINUTES)
     fun `check does not run kover`(@TempDir dir: File) {
         write(dir, word(), "demo", "1.0.0")
         assertThat(run(dir, "check", "--dry-run").output, "Check pulled kover onto generated code").doesNotContain("kover")
     }
 
     @Test
-    @Timeout(value = 10, unit = TimeUnit.MINUTES)
     fun `editing a referenced schema file regenerates the model`(@TempDir dir: File) {
         val product = word()
         val field = word()

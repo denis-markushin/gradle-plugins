@@ -17,12 +17,8 @@ import org.gradle.api.tasks.UntrackedTask
 import java.io.File
 
 /**
- * +----------------------------------------------------------+
- * | Compares every contract with the git revision given as   |
- * | base and fails when its api files changed while its      |
- * | info version stayed the same, so no released client      |
- * | artifact is silently replaced.                           |
- * +----------------------------------------------------------+
+ * Compares every contract with the git revision given as base and fails when its api files changed
+ * while its info version stayed the same, so no released client artifact is silently replaced.
  */
 @UntrackedTask(because = "Reads git history, which is not a declared input")
 abstract class VerifyVersionsTask : DefaultTask() {

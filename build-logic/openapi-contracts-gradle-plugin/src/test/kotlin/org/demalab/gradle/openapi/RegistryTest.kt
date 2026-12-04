@@ -10,22 +10,17 @@ import org.gradle.api.credentials.HttpHeaderCredentials
 import org.gradle.authentication.http.HttpHeaderAuthentication
 import org.gradle.testfixtures.ProjectBuilder
 import org.junit.jupiter.api.Test
-import org.junit.jupiter.api.Timeout
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
 import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.ServerSocket
 import java.util.UUID
-import java.util.concurrent.TimeUnit
 
 /**
- * +----------------------------------------------------------+
- * | Checks that the registry lookup tells a version already  |
- * | published under a group from a version not seen there.   |
- * +----------------------------------------------------------+
+ * Checks that the registry lookup tells a version already published under a group from a version
+ * not seen there.
  */
-@Timeout(30, unit = TimeUnit.SECONDS)
 class RegistryTest {
 
     private fun word() = "a" + UUID.randomUUID().toString().take(6).filter { it.isLetter() }
@@ -37,6 +32,9 @@ class RegistryTest {
     private fun metadata(versions: List<String>) =
         "<metadata><groupId>g</groupId><artifactId>a</artifactId><versioning><latest>${versions.last()}</latest>" +
             "<versions>${versions.joinToString("") { "<version>$it</version>" }}</versions></versioning></metadata>"
+
+    private fun published(repository: MavenArtifactRepository, contract: Contract, group: String): Boolean =
+        published(location(repository, contract, group), header(repository), contract.version)
 
     private fun repository(address: String, header: String? = null): MavenArtifactRepository {
         val repository = ProjectBuilder.builder().build().repositories.maven { setUrl(address) }

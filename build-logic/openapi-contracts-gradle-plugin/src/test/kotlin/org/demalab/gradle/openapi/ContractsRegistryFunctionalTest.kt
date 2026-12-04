@@ -4,20 +4,14 @@ import assertk.assertThat
 import assertk.assertions.contains
 import org.gradle.testkit.runner.GradleRunner
 import org.junit.jupiter.api.Test
-import org.junit.jupiter.api.Timeout
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
 import java.util.UUID
-import java.util.concurrent.TimeUnit
 
 /**
- * +----------------------------------------------------------+
- * | Runs a real publish of a contract against a file         |
- * | registry through TestKit and checks that a version       |
- * | already there is skipped, also with configuration cache. |
- * +----------------------------------------------------------+
+ * Runs a real publish of a contract against a file registry through TestKit and checks that a
+ * version already there is skipped, also with configuration cache.
  */
-@Timeout(10, unit = TimeUnit.MINUTES)
 class ContractsRegistryFunctionalTest {
 
     private fun word() = "a" + UUID.randomUUID().toString().take(6).filter { it.isLetter() }

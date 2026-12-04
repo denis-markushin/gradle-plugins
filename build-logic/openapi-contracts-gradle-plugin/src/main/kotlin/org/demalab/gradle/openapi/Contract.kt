@@ -7,11 +7,8 @@ import org.yaml.snakeyaml.nodes.ScalarNode
 import java.io.File
 
 /**
- * +----------------------------------------------------------+
- * | One OpenAPI spec of one service: where it lives, which   |
- * | version it declares and the names derived from it for    |
- * | the artifact, the Gradle objects and the generated code. |
- * +----------------------------------------------------------+
+ * One OpenAPI spec of one service: where it lives, which version it declares and the names derived
+ * from it for the artifact, the Gradle objects and the generated code.
  */
 internal data class Contract(
     val product: String,
@@ -39,8 +36,13 @@ internal fun contracts(root: File): List<Contract> =
     }.also { unique(it) }
 
 private fun unique(contracts: List<Contract>) {
-    contracts.groupBy { it.name }.values.firstOrNull { it.size > 1 }?.let { clash ->
-        error("Specs ${clash.joinToString(" and ") { it.spec.path }} map to the same contract name ${clash.first().name}")
+    clash(contracts, "contract name") { it.name }
+    clash(contracts, "package") { it.pkg("") }
+}
+
+private fun clash(contracts: List<Contract>, kind: String, key: (Contract) -> String) {
+    contracts.groupBy(key).values.firstOrNull { it.size > 1 }?.let { clash ->
+        error("Specs ${clash.joinToString(" and ") { it.spec.path }} map to the same $kind ${key(clash.first())}")
     }
 }
 

@@ -15,15 +15,9 @@ import java.time.Duration
 import javax.xml.parsers.DocumentBuilderFactory
 
 /**
- * +----------------------------------------------------------+
- * | Tells whether a Maven repository already lists the       |
- * | version of a contract, by reading the package metadata,  |
- * | so a release is never published twice.                   |
- * +----------------------------------------------------------+
+ * Tells whether a Maven repository already lists the version of a contract, by reading the package
+ * metadata, so a release is never published twice.
  */
-internal fun published(repository: MavenArtifactRepository, contract: Contract, group: String): Boolean =
-    published(location(repository, contract, group), header(repository), contract.version)
-
 internal fun location(repository: MavenArtifactRepository, contract: Contract, group: String): String =
     repository.url.toString().trimEnd('/') + "/${group.replace('.', '/')}/${contract.artifact}/maven-metadata.xml"
 

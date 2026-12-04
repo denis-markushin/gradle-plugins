@@ -35,7 +35,7 @@ gradlePlugin {
             tags.set(listOf("openapi", "contracts", "convention-plugin", "kotlin"))
             compatibility {
                 features {
-                    configurationCache = false
+                    configurationCache = true
                 }
             }
         }

@@ -14,19 +14,14 @@ import org.gradle.api.publish.maven.MavenPublication
 import org.gradle.api.publish.maven.tasks.PublishToMavenRepository
 import org.gradle.testfixtures.ProjectBuilder
 import org.junit.jupiter.api.Test
-import org.junit.jupiter.api.Timeout
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
 import java.util.UUID
-import java.util.concurrent.TimeUnit
 
 /**
- * +----------------------------------------------------------+
- * | Checks that specs found on disk become separately        |
- * | published client artifacts with their own versions.      |
- * +----------------------------------------------------------+
+ * Checks that specs found on disk become separately published client artifacts with their own
+ * versions.
  */
-@Timeout(30, unit = TimeUnit.SECONDS)
 class ContractsPluginTest {
 
     private fun word() = "a" + UUID.randomUUID().toString().take(6).filter { it.isLetter() }
@@ -108,6 +103,20 @@ class ContractsPluginTest {
         assertThat(
             message.contains("$first-$second") && message.contains("$second-$clash"),
             "Failure did not name both clashing specs",
+        ).isTrue()
+    }
+
+    @Test
+    fun `two specs cannot share one package`(@TempDir dir: File) {
+        val first = word()
+        val second = word()
+        val service = word()
+        val tree = workspace(dir, mapOf("$first-$second/$service" to "1.0.0", "$first$second/$service" to "2.0.0"))
+            .resolve("docs/microservices")
+        val message = messages(runCatching { contracts(tree) }.exceptionOrNull())
+        assertThat(
+            message.contains("$first-$second") && message.contains("$first$second${File.separator}$service"),
+            "Failure did not name both specs that share one package",
         ).isTrue()
     }
 

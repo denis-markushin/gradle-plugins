@@ -4,11 +4,8 @@ import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.provider.Property
 
 /**
- * +----------------------------------------------------------+
- * | Settings of the contracts plugin: the docs tree to scan  |
- * | for specs and the coordinates the clients are published  |
- * | under.                                                   |
- * +----------------------------------------------------------+
+ * Settings of the contracts plugin: the docs tree to scan for specs and the coordinates the clients
+ * are published under.
  */
 abstract class ContractsExtension {
 
