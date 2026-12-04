@@ -5,6 +5,7 @@ import assertk.assertions.contains
 import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
 import assertk.assertions.isFalse
+import assertk.assertions.isNull
 import assertk.assertions.isTrue
 import assertk.assertions.startsWith
 import org.gradle.api.internal.TaskInternal
@@ -158,6 +159,14 @@ class ContractsPluginTest {
         val project = project(workspace(dir, mapOf("$product/$service" to "1.2.3")), "ru.easyway.contracts", registry)
         val task = project.tasks.withType(PublishToMavenRepository::class.java).single() as TaskInternal
         assertThat(task.onlyIf.isSatisfiedBy(task), "Publish task would upload a version the registry already has").isFalse()
+    }
+
+    @Test
+    fun `publish tasks of several specs can be created`(@TempDir dir: File, @TempDir registry: File) {
+        val specs = (1..3).associate { "${word()}/${word()}" to "1.0.$it" }
+        val project = project(workspace(dir, specs), "ru.easyway.contracts", registry)
+        val result = runCatching { project.tasks.withType(PublishToMavenRepository::class.java).toList() }
+        assertThat(result.exceptionOrNull(), "Publish tasks of several specs could not be created").isNull()
     }
 
     private fun messages(failure: Throwable?): String = generateSequence(failure) { it.cause }.joinToString(" ") { it.message.orEmpty() }
