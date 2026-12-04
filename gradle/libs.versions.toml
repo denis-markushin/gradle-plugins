@@ -13,6 +13,8 @@ mapstruct = "1.6.3"
 mapstruct-spring = "2.0.0"
 jooq = "3.19.37"
 dema-jooq-liquibase-tc = "7.0.0"
+openapi-generator = "7.14.0"
+snakeyaml = "2.7"
 
 # Test
 assertk = "0.28.1"
@@ -38,6 +40,8 @@ jcabiAspects = { module = "com.jcabi:jcabi-aspects", version = "0.26.0" }
 aspectjrt = { module = "org.aspectj:aspectjrt", version = "1.9.25.1" }
 jooq-codegen = { module = "org.jooq:jooq-codegen", version.ref = "jooq" }
 jgit = { module = "org.eclipse.jgit:org.eclipse.jgit", version = "7.7.1.202607240634-r" }
+openapi-generator-gradle-plugin = { module = "org.openapitools:openapi-generator-gradle-plugin", version.ref = "openapi-generator" }
+snakeyaml = { module = "org.yaml:snakeyaml", version.ref = "snakeyaml" }
 dema-jooq-liquibase-tc = { module = "org.demalab:jooq-liquibase-testcontainer", version.ref = "dema-jooq-liquibase-tc" }
 dema-graphql-starter = { module = "org.demalab:graphql-dgs-starter" }
 dema-graphql-scalars = { module = "org.demalab:common-scalars-starter" }
