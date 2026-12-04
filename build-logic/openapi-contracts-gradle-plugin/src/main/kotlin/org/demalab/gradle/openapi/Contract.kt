@@ -1,6 +1,9 @@
 package org.demalab.gradle.openapi
 
 import org.yaml.snakeyaml.Yaml
+import org.yaml.snakeyaml.nodes.MappingNode
+import org.yaml.snakeyaml.nodes.Node
+import org.yaml.snakeyaml.nodes.ScalarNode
 import java.io.File
 
 /**
@@ -10,7 +13,12 @@ import java.io.File
  * | the artifact, the Gradle objects and the generated code. |
  * +----------------------------------------------------------+
  */
-data class Contract(val product: String, val service: String, val spec: File, val version: String) {
+data class Contract(
+    val product: String,
+    val service: String,
+    val spec: File,
+    val version: String
+) {
 
     val artifact: String get() = "$product-$service-client"
 
@@ -34,7 +42,11 @@ private fun directories(parent: File): List<File> =
     parent.listFiles { file -> file.isDirectory && !file.name.startsWith("_") }.orEmpty().sortedBy { it.name }
 
 private fun version(spec: File): String {
-    val document = spec.reader().use { Yaml().load<Any?>(it) } as? Map<*, *>
-    val info = document?.get("info") as? Map<*, *>
-    return info?.get("version")?.toString() ?: error("Spec has no info version: ${spec.path}")
+    val document = spec.reader().use { Yaml().compose(it) } as? MappingNode
+    val info = document?.let { child(it, "info") } as? MappingNode
+    val version = info?.let { child(it, "version") } as? ScalarNode
+    return version?.value ?: error("Spec has no info version: ${spec.path}")
 }
+
+private fun child(node: MappingNode, key: String): Node? =
+    node.value.firstOrNull { (it.keyNode as? ScalarNode)?.value == key }?.valueNode

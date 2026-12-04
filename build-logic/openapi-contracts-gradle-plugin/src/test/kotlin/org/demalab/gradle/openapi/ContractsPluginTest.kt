@@ -1,9 +1,9 @@
 package org.demalab.gradle.openapi
 
 import assertk.assertThat
-import assertk.assertions.isEqualTo
-import assertk.assertions.isFailure
+import assertk.assertions.contains
 import assertk.assertions.isEmpty
+import assertk.assertions.isEqualTo
 import org.gradle.api.internal.project.ProjectInternal
 import org.gradle.api.publish.PublishingExtension
 import org.gradle.api.publish.maven.MavenPublication
@@ -78,6 +78,30 @@ class ContractsPluginTest {
     @Test
     fun `plugin cannot run without a group`(@TempDir dir: File) {
         val result = runCatching { project(workspace(dir, mapOf("${word()}/${word()}" to "1.0.0")), null) }
-        assertThat(result, "Plugin ran although no group was set").isFailure()
+        assertThat(messages(result.exceptionOrNull()), "Failure did not name the missing group property").contains("openapiContracts.group")
     }
+
+    @Test
+    fun `plugin cannot run without an info version`(@TempDir dir: File) {
+        val service = word()
+        val spec = File(dir, "docs/microservices/${word()}/$service/api/openapi/$service.yaml")
+        spec.parentFile.mkdirs()
+        spec.writeText("openapi: 3.0.3\ninfo:\n  title: $service\npaths: {}\n")
+        val result = runCatching { contracts(File(dir, "docs/microservices")) }
+        assertThat(messages(result.exceptionOrNull()), "Failure did not name the spec without a version").contains(spec.name)
+    }
+
+    @Test
+    fun `version 1_10 stays 1_10`(@TempDir dir: File) {
+        val contract = contracts(workspace(dir, mapOf("${word()}/${word()}" to "1.10")).resolve("docs/microservices")).single()
+        assertThat(contract.version, "Trailing zero of the version was lost").isEqualTo("1.10")
+    }
+
+    @Test
+    fun `underscore service directories are skipped`(@TempDir dir: File) {
+        val contracts = contracts(workspace(dir, mapOf("${word()}/_${word()}" to "1.0.0")).resolve("docs/microservices"))
+        assertThat(contracts, "Underscore service directory was taken as a contract").isEmpty()
+    }
+
+    private fun messages(failure: Throwable?): String = generateSequence(failure) { it.cause }.joinToString(" ") { it.message.orEmpty() }
 }

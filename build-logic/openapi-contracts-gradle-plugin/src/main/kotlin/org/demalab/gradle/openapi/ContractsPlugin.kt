@@ -5,7 +5,6 @@ import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.api.publish.PublishingExtension
 import org.gradle.api.publish.maven.MavenPublication
-import org.gradle.api.tasks.SourceSet
 import org.gradle.api.tasks.SourceSetContainer
 import org.gradle.api.tasks.bundling.Jar
 import org.gradle.kotlin.dsl.create
@@ -24,12 +23,12 @@ abstract class ContractsPlugin : Plugin<Project> {
     override fun apply(target: Project): Unit = with(target) {
         plugins.apply("org.demalab.kotlin")
         plugins.apply("maven-publish")
-        val ext = extensions.create<ContractsExtension>(ContractsExtension.NAME)
-        ext.root.convention(layout.projectDirectory.dir("docs/microservices"))
-        ext.packageRoot.convention(ext.group)
+        val settings = extensions.create<ContractsExtension>(ContractsExtension.NAME)
+        settings.root.convention(layout.projectDirectory.dir("docs/microservices"))
+        settings.packageRoot.convention(settings.group)
         afterEvaluate {
-            if (!ext.group.isPresent) throw GradleException("Property openapiContracts.group is not set in project $path")
-            contracts(ext.root.get().asFile).forEach { register(it, ext.group.get()) }
+            if (!settings.group.isPresent) throw GradleException("Property openapiContracts.group is not set in project $path")
+            contracts(settings.root.get().asFile).forEach { register(it, settings.group.get()) }
         }
     }
 
