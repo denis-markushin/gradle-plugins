@@ -2,17 +2,24 @@ package org.demalab.gradle.openapi
 
 import assertk.assertThat
 import assertk.assertions.contains
+import assertk.assertions.containsNone
+import assertk.assertions.containsOnly
 import assertk.assertions.doesNotContain
 import assertk.assertions.isEqualTo
 import org.gradle.testkit.runner.GradleRunner
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.Timeout
 import org.junit.jupiter.api.io.TempDir
+import org.w3c.dom.Document
+import org.w3c.dom.NodeList
 import java.io.DataInputStream
 import java.io.File
 import java.util.UUID
 import java.util.concurrent.TimeUnit
 import java.util.zip.ZipFile
+import javax.xml.parsers.DocumentBuilderFactory
+import javax.xml.xpath.XPathConstants
+import javax.xml.xpath.XPathFactory
 
 /**
  * +----------------------------------------------------------+
@@ -83,7 +90,11 @@ class ContractsFunctionalTest {
         GradleRunner.create()
             .withProjectDir(dir)
             .withPluginClasspath()
-            .withArguments("${product}${service.replaceFirstChar { it.uppercase() }}Jar")
+            .withArguments(
+                "${product}${service.replaceFirstChar { it.uppercase() }}Jar",
+                "${product}${service.replaceFirstChar { it.uppercase() }}SourcesJar",
+                "generatePomFileFor${product.replaceFirstChar { it.uppercase() }}${service.replaceFirstChar { it.uppercase() }}Publication",
+            )
             .build()
         return File(dir, "build/libs/$product-$service-client-$version.jar")
     }
@@ -119,13 +130,61 @@ class ContractsFunctionalTest {
         assertThat(header.readUnsignedShort(), "Bytecode does not target java 25").isEqualTo(69)
     }
 
+    private fun pom(dir: File, product: String): Document =
+        DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(File(dir, "build/publications/${product}Demo/pom-default.xml"))
+
+    private fun Document.values(path: String): List<String> {
+        val nodes = XPathFactory.newInstance().newXPath().evaluate(path, this, XPathConstants.NODESET) as NodeList
+        return (0 until nodes.length).map { nodes.item(it).textContent }
+    }
+
     @Test
     @Timeout(value = 10, unit = TimeUnit.MINUTES)
-    fun `pom declares spring web as a compile dependency`(@TempDir dir: File) {
+    fun `pom declares spring web`(@TempDir dir: File) {
         val product = word()
         build(dir, product, "demo", "1.0.0")
-        GradleRunner.create().withProjectDir(dir).withPluginClasspath().withArguments("generatePomFileFor${product.replaceFirstChar { it.uppercase() }}DemoPublication").build()
-        val pom = File(dir, "build/publications/${product}Demo/pom-default.xml").readText()
-        assertThat(pom, "Pom does not declare spring web").contains("<artifactId>spring-web</artifactId>")
+        assertThat(pom(dir, product).values("//*[local-name()='project']/*[local-name()='dependencies']/*/*[local-name()='artifactId']"), "Pom does not declare spring web").contains("spring-web")
+    }
+
+    @Test
+    @Timeout(value = 10, unit = TimeUnit.MINUTES)
+    fun `pom declares jackson annotations`(@TempDir dir: File) {
+        val product = word()
+        build(dir, product, "demo", "1.0.0")
+        assertThat(pom(dir, product).values("//*[local-name()='project']/*[local-name()='dependencies']/*/*[local-name()='artifactId']"), "Pom does not declare jackson annotations").contains("jackson-annotations")
+    }
+
+    @Test
+    @Timeout(value = 10, unit = TimeUnit.MINUTES)
+    fun `pom dependencies have compile scope`(@TempDir dir: File) {
+        val product = word()
+        build(dir, product, "demo", "1.0.0")
+        assertThat(pom(dir, product).values("//*[local-name()='project']/*[local-name()='dependencies']/*/*[local-name()='scope']"), "Pom dependencies are not all compile scoped").containsOnly("compile")
+    }
+
+    @Test
+    @Timeout(value = 10, unit = TimeUnit.MINUTES)
+    fun `pom imports the spring boot bom`(@TempDir dir: File) {
+        val product = word()
+        build(dir, product, "demo", "1.0.0")
+        assertThat(pom(dir, product).values("//*[local-name()='dependencyManagement']//*[local-name()='artifactId']"), "Pom does not import the spring boot bom").contains("spring-boot-dependencies")
+    }
+
+    @Test
+    @Timeout(value = 10, unit = TimeUnit.MINUTES)
+    fun `sources jar holds the generated client once`(@TempDir dir: File) {
+        val product = word()
+        build(dir, product, "demo", "1.0.0")
+        val names = ZipFile(File(dir, "build/libs/$product-demo-client-1.0.0-sources.jar")).use { zip -> zip.entries().asSequence().map { it.name }.toList() }
+        assertThat(names.count { it.endsWith("api/DemoApi.kt") }, "Sources jar does not hold DemoApi exactly once").isEqualTo(1)
+    }
+
+    @Test
+    @Timeout(value = 10, unit = TimeUnit.MINUTES)
+    fun `generation writes no supporting files`(@TempDir dir: File) {
+        val product = word()
+        build(dir, product, "demo", "1.0.0")
+        val names = File(dir, "build/generated/openapi/$product-demo").listFiles().orEmpty().map { it.name }
+        assertThat(names, "Generation wrote supporting files").containsNone("gradlew", "pom.xml", "README.md")
     }
 }

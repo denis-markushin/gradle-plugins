@@ -62,7 +62,6 @@ abstract class ContractsPlugin : Plugin<Project> {
         }
         val sources = tasks.register<Jar>("${contract.name}SourcesJar") {
             dependsOn(generate)
-            from(output.map { it.dir("src/main/kotlin") })
             archiveBaseName.set(contract.artifact)
             archiveVersion.set(contract.version)
             archiveClassifier.set("sources")
