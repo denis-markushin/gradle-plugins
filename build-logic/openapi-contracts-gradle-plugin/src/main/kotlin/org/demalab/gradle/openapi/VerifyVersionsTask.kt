@@ -41,10 +41,15 @@ abstract class VerifyVersionsTask : DefaultTask() {
         val gitDir = FileRepositoryBuilder().findGitDir(directory.get().asFile).gitDir
             ?: throw GradleException("No git repository found above ${directory.get().asFile}")
         FileRepositoryBuilder().setGitDir(gitDir).build().use { repository ->
-            val tree = RevWalk(repository).use { walk -> walk.parseTree(repository.resolve(revision) ?: throw GradleException("Revision $revision is not found in $gitDir")) }
+            val tree = tree(repository, revision)
             val offenders = contracts(root.get().asFile).filter { unbumped(repository, tree, it) }
             if (offenders.isNotEmpty()) throw GradleException("Contracts changed without an info.version bump: ${offenders.map { it.artifact }}")
         }
+    }
+
+    private fun tree(repository: Repository, revision: String): RevTree {
+        val id = repository.resolve(revision) ?: throw GradleException("Revision $revision is not found in ${repository.directory}")
+        return RevWalk(repository).use { it.parseTree(id) }
     }
 
     private fun unbumped(repository: Repository, tree: RevTree, contract: Contract): Boolean {
@@ -53,18 +58,19 @@ abstract class VerifyVersionsTask : DefaultTask() {
         val spec = contract.spec.relativeTo(top).invariantSeparatorsPath
         val old = before[spec] ?: return false
         val after = files(top, contract.spec.parentFile)
-        val changed = before.keys != after.keys || before.any { (path, bytes) -> !bytes.contentEquals(after.getValue(path)) }
-        return changed && version(old.toString(Charsets.UTF_8), spec) == contract.version
+        return before != after && version(old, spec) == contract.version
     }
 
-    private fun snapshot(repository: Repository, tree: RevTree, prefix: String): Map<String, ByteArray> =
+    private fun snapshot(repository: Repository, tree: RevTree, prefix: String): Map<String, String> =
         TreeWalk(repository).use { walk ->
             walk.addTree(tree)
             walk.isRecursive = true
             walk.filter = PathFilterGroup.createFromStrings(prefix)
-            buildMap { while (walk.next()) put(walk.pathString, repository.open(walk.getObjectId(0)).bytes) }
+            buildMap { while (walk.next()) put(walk.pathString, text(repository.open(walk.getObjectId(0)).bytes)) }
         }
 
-    private fun files(top: File, dir: File): Map<String, ByteArray> =
-        dir.walkTopDown().filter { it.isFile }.associate { it.relativeTo(top).invariantSeparatorsPath to it.readBytes() }
+    private fun files(top: File, dir: File): Map<String, String> =
+        dir.walkTopDown().filter { it.isFile }.associate { it.relativeTo(top).invariantSeparatorsPath to text(it.readBytes()) }
+
+    private fun text(bytes: ByteArray): String = bytes.toString(Charsets.UTF_8).replace("\r\n", "\n")
 }

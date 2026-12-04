@@ -49,10 +49,7 @@ class VerifyVersionsTaskTest {
             .withPluginClasspath()
             .withArguments(listOfNotNull("verifyContractVersions", base?.let { "-Pbase=$it" }))
 
-    private fun check(dir: File, base: String): String {
-        commit(dir)
-        return runner(dir, base).buildAndFail().output
-    }
+    private fun failure(dir: File, base: String): String = runner(dir, base).buildAndFail().output
 
     @Test
     @Timeout(value = 10, unit = TimeUnit.MINUTES)
@@ -60,7 +57,8 @@ class VerifyVersionsTaskTest {
         val product = word()
         val base = repository(dir, product, "demo", "1.0.0")
         spec(dir, product, "demo", "1.0.0", "paths:\n  /changed: {}")
-        assertThat(check(dir, base), "Check did not blame the unbumped spec").contains("Contracts changed without an info.version bump: [$product-demo-client]")
+        commit(dir)
+        assertThat(failure(dir, base), "Check did not blame the unbumped spec").contains("Contracts changed without an info.version bump: [$product-demo-client]")
     }
 
     @Test
@@ -79,7 +77,8 @@ class VerifyVersionsTaskTest {
         val product = word()
         val base = repository(dir, product, "demo", "1.0.0")
         File(dir, "docs/microservices/$product/demo/api/openapi/schemas/item.yaml").apply { parentFile.mkdirs() }.writeText("type: object\n")
-        assertThat(check(dir, base), "Check ignored a changed referenced file").contains("[$product-demo-client]")
+        commit(dir)
+        assertThat(failure(dir, base), "Check ignored a changed referenced file").contains("[$product-demo-client]")
     }
 
     @Test
@@ -100,6 +99,15 @@ class VerifyVersionsTaskTest {
         spec(dir, product, "other", "2.0.0")
         commit(dir)
         assertThat(runner(dir, base).build().output, "Check blamed an untouched spec").doesNotContain("without an info.version bump")
+    }
+
+    @Test
+    @Timeout(value = 10, unit = TimeUnit.MINUTES)
+    fun `untouched spec with crlf line endings passes the check`(@TempDir dir: File) {
+        val product = word()
+        val base = repository(dir, product, "demo", "1.0.0")
+        File(dir, "docs/microservices/$product/demo/api/openapi/demo.yaml").let { it.writeText(it.readText().replace("\n", "\r\n")) }
+        assertThat(runner(dir, base).build().output, "Check blamed a spec that only changed line endings").doesNotContain("without an info.version bump")
     }
 
     @Test
