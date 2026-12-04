@@ -21,7 +21,7 @@ import javax.xml.parsers.DocumentBuilderFactory
  * | so a release is never published twice.                   |
  * +----------------------------------------------------------+
  */
-fun published(repository: MavenArtifactRepository, contract: Contract, group: String): Boolean =
+internal fun published(repository: MavenArtifactRepository, contract: Contract, group: String): Boolean =
     published(location(repository, contract, group), header(repository), contract.version)
 
 internal fun location(repository: MavenArtifactRepository, contract: Contract, group: String): String =
@@ -54,7 +54,7 @@ private fun download(location: URI, header: Pair<String?, String?>?): String? {
             requireNotNull(it.second) { "Header credentials for $location have no value" },
         )
     }
-    val client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build()
+    val client = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NORMAL).connectTimeout(Duration.ofSeconds(10)).build()
     val response = try {
         client.send(request.build(), HttpResponse.BodyHandlers.ofString())
     } catch (failure: IOException) {
@@ -68,7 +68,8 @@ private fun download(location: URI, header: Pair<String?, String?>?): String? {
 }
 
 private fun versions(xml: String): List<String> {
-    val factory = DocumentBuilderFactory.newInstance().apply { setFeature("http://apache.org/xml/features/disallow-doctype-decl", true) }
+    val factory = DocumentBuilderFactory.newInstance()
+        .apply { setFeature("http://apache.org/xml/features/disallow-doctype-decl", true) }
     val listed = factory.newDocumentBuilder().parse(xml.byteInputStream()).getElementsByTagName("versions")
     return (0 until listed.length).flatMap { index ->
         val children = (listed.item(index) as Element).getElementsByTagName("version")

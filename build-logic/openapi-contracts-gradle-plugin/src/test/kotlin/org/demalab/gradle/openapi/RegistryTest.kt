@@ -73,7 +73,10 @@ class RegistryTest {
     fun `version already in the repository is not published again`(@TempDir dir: File) {
         val contract = contract(version())
         publish(dir, contract, "ru.easyway.contracts", listOf("0.0.1", contract.version))
-        assertThat(published(repository(dir.toURI().toString()), contract, "ru.easyway.contracts"), "Known version would be published twice")
+        assertThat(
+            published(repository(dir.toURI().toString()), contract, "ru.easyway.contracts"),
+            "Known version would be published twice",
+        )
             .isTrue()
     }
 
@@ -87,7 +90,10 @@ class RegistryTest {
 
     @Test
     fun `missing metadata means nothing is published yet`(@TempDir dir: File) {
-        assertThat(published(repository(dir.toURI().toString()), contract(version()), "ru.easyway.contracts"), "Empty registry reported a version")
+        assertThat(
+            published(repository(dir.toURI().toString()), contract(version()), "ru.easyway.contracts"),
+            "Empty registry reported a version",
+        )
             .isFalse()
     }
 
@@ -95,7 +101,10 @@ class RegistryTest {
     fun `missing package over http means nothing is published yet`() {
         val server = serve(404, "")
         try {
-            assertThat(published(repository(server.address()), contract(version()), "ru.easyway.contracts"), "Absent package reported a version")
+            assertThat(
+                published(repository(server.address()), contract(version()), "ru.easyway.contracts"),
+                "Absent package reported a version",
+            )
                 .isFalse()
         } finally {
             server.stop(0)
@@ -107,10 +116,37 @@ class RegistryTest {
         val contract = contract(version())
         val server = serve(200, metadata(listOf("0.0.1", contract.version)))
         try {
-            assertThat(published(repository(server.address()), contract, "ru.easyway.contracts"), "Version served over http would be published twice")
+            assertThat(
+                published(repository(server.address()), contract, "ru.easyway.contracts"),
+                "Version served over http would be published twice",
+            )
                 .isTrue()
         } finally {
             server.stop(0)
+        }
+    }
+
+    @Test
+    fun `redirect to the package file is followed`() {
+        val contract = contract(version())
+        val target = serve(200, metadata(listOf("0.0.1", contract.version)))
+        val origin = HttpServer.create(InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0).apply {
+            createContext("/") { exchange ->
+                exchange.responseHeaders.add("Location", target.address() + exchange.requestURI.path.removePrefix("/api/packages/maven"))
+                exchange.sendResponseHeaders(302, -1)
+                exchange.close()
+            }
+            start()
+        }
+        try {
+            assertThat(
+                published(repository(origin.address()), contract, "ru.easyway.contracts"),
+                "Redirect to object storage was not followed",
+            )
+                .isTrue()
+        } finally {
+            origin.stop(0)
+            target.stop(0)
         }
     }
 
@@ -130,16 +166,26 @@ class RegistryTest {
     @Test
     fun `unreachable registry fails with the url`() {
         val port = ServerSocket(0, 0, InetAddress.getLoopbackAddress()).use { it.localPort }
-        val failure = runCatching { published(repository("http://127.0.0.1:$port/api/packages/maven"), contract(version()), "ru.easyway.contracts") }.exceptionOrNull()
-        assertThat(failure?.message.orEmpty().contains("127.0.0.1:$port/api/packages/maven/ru/easyway/contracts/"), "Failure did not name the unreachable url").isTrue()
+        val failure =
+            runCatching {
+                published(repository("http://127.0.0.1:$port/api/packages/maven"), contract(version()), "ru.easyway.contracts")
+            }.exceptionOrNull()
+        assertThat(
+            failure?.message.orEmpty().contains("127.0.0.1:$port/api/packages/maven/ru/easyway/contracts/"),
+            "Failure did not name the unreachable url",
+        ).isTrue()
     }
 
     @Test
     fun `unexpected status fails with the url`() {
         val server = serve(500, "")
         try {
-            val failure = runCatching { published(repository(server.address()), contract(version()), "ru.easyway.contracts") }.exceptionOrNull()
-            assertThat(failure?.message.orEmpty().contains("/api/packages/maven/ru/easyway/contracts/"), "Failure did not name the url").isTrue()
+            val failure =
+                runCatching { published(repository(server.address()), contract(version()), "ru.easyway.contracts") }.exceptionOrNull()
+            assertThat(
+                failure?.message.orEmpty().contains("/api/packages/maven/ru/easyway/contracts/"),
+                "Failure did not name the url",
+            ).isTrue()
         } finally {
             server.stop(0)
         }

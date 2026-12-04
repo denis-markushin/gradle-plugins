@@ -13,7 +13,7 @@ import java.io.File
  * | the artifact, the Gradle objects and the generated code. |
  * +----------------------------------------------------------+
  */
-data class Contract(
+internal data class Contract(
     val product: String,
     val service: String,
     val spec: File,
@@ -24,19 +24,25 @@ data class Contract(
 
     val name: String get() = camel(product) + camel(service).replaceFirstChar { it.uppercase() }
 
-    fun pkg(root: String): String = "$root.$product.${service.replace("-", "")}"
+    fun pkg(root: String): String = "$root.${product.replace("-", "")}.${service.replace("-", "")}"
 
     private fun camel(text: String): String =
         text.split("-").mapIndexed { index, word -> if (index == 0) word else word.replaceFirstChar { it.uppercase() } }.joinToString("")
 }
 
-fun contracts(root: File): List<Contract> =
+internal fun contracts(root: File): List<Contract> =
     directories(root).flatMap { product ->
         directories(product).mapNotNull { service ->
             File(service, "api/openapi/${service.name}.yaml").takeIf { it.isFile }
                 ?.let { Contract(product.name, service.name, it, version(it)) }
         }
+    }.also { unique(it) }
+
+private fun unique(contracts: List<Contract>) {
+    contracts.groupBy { it.name }.values.firstOrNull { it.size > 1 }?.let { clash ->
+        error("Specs ${clash.joinToString(" and ") { it.spec.path }} map to the same contract name ${clash.first().name}")
     }
+}
 
 private fun directories(parent: File): List<File> =
     parent.listFiles { file -> file.isDirectory && !file.name.startsWith("_") }.orEmpty().sortedBy { it.name }

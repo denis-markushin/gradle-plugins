@@ -38,7 +38,10 @@ class VerifyVersionsTaskTest {
     private fun repository(dir: File, product: String, service: String, version: String): String {
         Git.init().setDirectory(dir).call().close()
         File(dir, "settings.gradle.kts").writeText("rootProject.name = \"sample\"\n")
-        File(dir, "build.gradle.kts").writeText("plugins {\n    id(\"org.demalab.openapi-contracts\")\n}\n\nopenapiContracts {\n    group = \"ru.easyway.contracts\"\n}\n")
+        File(dir, "build.gradle.kts").writeText(
+            "plugins {\n    id(\"org.demalab.openapi-contracts\")\n}\n\n" +
+                "openapiContracts {\n    group = \"ru.easyway.contracts\"\n}\n",
+        )
         spec(dir, product, service, version)
         return commit(dir)
     }
@@ -58,7 +61,10 @@ class VerifyVersionsTaskTest {
         val base = repository(dir, product, "demo", "1.0.0")
         spec(dir, product, "demo", "1.0.0", "paths:\n  /changed: {}")
         commit(dir)
-        assertThat(failure(dir, base), "Check did not blame the unbumped spec").contains("Contracts changed without an info.version bump: [$product-demo-client]")
+        assertThat(
+            failure(dir, base),
+            "Check did not blame the unbumped spec",
+        ).contains("Contracts changed without an info.version bump: [$product-demo-client]")
     }
 
     @Test
@@ -76,7 +82,9 @@ class VerifyVersionsTaskTest {
     fun `change in a referenced file of the spec counts as a change`(@TempDir dir: File) {
         val product = word()
         val base = repository(dir, product, "demo", "1.0.0")
-        File(dir, "docs/microservices/$product/demo/api/openapi/schemas/item.yaml").apply { parentFile.mkdirs() }.writeText("type: object\n")
+        File(dir, "docs/microservices/$product/demo/api/openapi/schemas/item.yaml")
+            .apply { parentFile.mkdirs() }
+            .writeText("type: object\n")
         commit(dir)
         assertThat(failure(dir, base), "Check ignored a changed referenced file").contains("[$product-demo-client]")
     }
@@ -88,7 +96,10 @@ class VerifyVersionsTaskTest {
         val base = repository(dir, product, "demo", "1.0.0")
         spec(dir, product, "fresh", "0.1.0")
         commit(dir)
-        assertThat(runner(dir, base).build().output, "Check blamed a spec that is new since base").doesNotContain("without an info.version bump")
+        assertThat(
+            runner(dir, base).build().output,
+            "Check blamed a spec that is new since base",
+        ).doesNotContain("without an info.version bump")
     }
 
     @Test
@@ -107,13 +118,19 @@ class VerifyVersionsTaskTest {
         val product = word()
         val base = repository(dir, product, "demo", "1.0.0")
         File(dir, "docs/microservices/$product/demo/api/openapi/demo.yaml").let { it.writeText(it.readText().replace("\n", "\r\n")) }
-        assertThat(runner(dir, base).build().output, "Check blamed a spec that only changed line endings").doesNotContain("without an info.version bump")
+        assertThat(
+            runner(dir, base).build().output,
+            "Check blamed a spec that only changed line endings",
+        ).doesNotContain("without an info.version bump")
     }
 
     @Test
     @Timeout(value = 10, unit = TimeUnit.MINUTES)
     fun `check without a base property fails and names it`(@TempDir dir: File) {
         repository(dir, word(), "demo", "1.0.0")
-        assertThat(runner(dir, null).buildAndFail().output, "Check did not name the missing base property").contains("Property base is not set")
+        assertThat(
+            runner(dir, null).buildAndFail().output,
+            "Check did not name the missing base property",
+        ).contains("Property base is not set")
     }
 }

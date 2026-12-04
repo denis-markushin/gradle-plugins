@@ -22,7 +22,7 @@ Maven publication, so every service contract is released independently.
 
 | Area                 | Details                                                                                                           |
 |----------------------|-------------------------------------------------------------------------------------------------------------------|
-| **Applied plugins**  | [`org.demalab.kotlin`](../kotlin/README.md) and `maven-publish`                                                   |
+| **Applied plugins**  | `org.jetbrains.kotlin.jvm` (JVM toolchain and bytecode 25; no Kover, no `mavenLocal()`, no warnings-as-errors) and `maven-publish` |
 | **Per spec**         | A source set, a `<name>Generate` task, `<name>Jar`, `<name>SourcesJar` and a Maven publication, all named by the product and service in camel case (`techsupervision` + `notification-service` → `techsupervisionNotificationService`) |
 | **Verification**     | A `verifyContractVersions` task that guards against changing a contract without bumping its version              |
 | **Publish guard**    | Publishing to a Maven repository skips versions the repository already lists                                      |
@@ -39,6 +39,7 @@ Maven publication, so every service contract is released independently.
 - Directories whose name starts with `_` are skipped, at both the product and the service level.
 - Only `<service>.yaml` is a spec. Any other YAML file in `api/openapi/` is treated as a `$ref` part of it.
 - A spec must declare `info.version`; the build fails otherwise.
+- Two specs whose product and service directories map to the same camel-case name (`a-b/c` and `a/b-c`) fail the build.
 
 ---
 
@@ -92,8 +93,8 @@ For a spec of service `<service>` in product `<product>`:
 
 | Item         | Value                                                                       |
 |--------------|-----------------------------------------------------------------------------|
-| API package  | `<packageRoot>.<product>.<service without dashes>.api`                      |
-| Model package| `<packageRoot>.<product>.<service without dashes>.model`                    |
+| API package  | `<packageRoot>.<product without dashes>.<service without dashes>.api`       |
+| Model package| `<packageRoot>.<product without dashes>.<service without dashes>.model`     |
 | Coordinates  | `<group>:<product>-<service>-client:<info.version>`                         |
 | Artifacts    | jar and sources jar, both published                                         |
 
@@ -105,9 +106,10 @@ The client depends on `spring-web` and `jackson-annotations`; the POM imports th
 
 | Task                     | Purpose                                                                                   |
 |--------------------------|-------------------------------------------------------------------------------------------|
-| `<name>Generate`         | Generates the client sources of one spec                                                  |
+| `<name>Generate`         | Generates the client sources of one spec; reruns when any file in the spec's `api/openapi/` directory changes |
 | `<name>Jar`              | Packs the compiled client                                                                 |
 | `<name>SourcesJar`       | Packs the generated sources                                                               |
+| `assemble`               | Builds every `<name>Jar` and `<name>SourcesJar`                                           |
 | `verifyContractVersions` | Fails when the files of a contract differ from git revision `-Pbase` but `info.version` is unchanged |
 
 ```bash
@@ -116,6 +118,8 @@ The client depends on `spring-web` and `jackson-annotations`; the POM imports th
 
 `base` is any git revision resolvable in the repository (a commit SHA, a branch or a tag). The task fails
 when `base` is not set. Contracts that did not exist at `base` pass.
+
+The git history must reach down to `base`: in GitLab CI set `GIT_DEPTH: 0`, otherwise the task fails because the revision is missing from a shallow clone.
 
 ---
 
@@ -127,7 +131,9 @@ the upload is skipped with a lifecycle message, so re-running a pipeline never f
 
 - A missing `maven-metadata.xml` (HTTP 404) means nothing is published yet.
 - Any other HTTP status, or an unreachable registry, fails the build.
-- Repositories with `HttpHeaderCredentials` and `HttpHeaderAuthentication` are queried with the same header.
+- Repositories with `HttpHeaderCredentials` and `HttpHeaderAuthentication` are queried with the same header; basic credentials are not supported by the registry check.
+- Redirects (for example to object storage) are followed.
+- A version already in the registry, `-SNAPSHOT` included, is never republished.
 - `file:` repositories are read straight from disk.
 
 ---

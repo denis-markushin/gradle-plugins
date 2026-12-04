@@ -5,6 +5,8 @@ import assertk.assertions.contains
 import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
 import assertk.assertions.isFalse
+import assertk.assertions.isTrue
+import assertk.assertions.startsWith
 import org.gradle.api.internal.TaskInternal
 import org.gradle.api.internal.project.ProjectInternal
 import org.gradle.api.publish.PublishingExtension
@@ -12,9 +14,11 @@ import org.gradle.api.publish.maven.MavenPublication
 import org.gradle.api.publish.maven.tasks.PublishToMavenRepository
 import org.gradle.testfixtures.ProjectBuilder
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.Timeout
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
 import java.util.UUID
+import java.util.concurrent.TimeUnit
 
 /**
  * +----------------------------------------------------------+
@@ -22,6 +26,7 @@ import java.util.UUID
  * | published client artifacts with their own versions.      |
  * +----------------------------------------------------------+
  */
+@Timeout(30, unit = TimeUnit.SECONDS)
 class ContractsPluginTest {
 
     private fun word() = "a" + UUID.randomUUID().toString().take(6).filter { it.isLetter() }
@@ -67,7 +72,10 @@ class ContractsPluginTest {
     @Test
     fun `underscore directories are not contracts`(@TempDir dir: File) {
         val project = project(workspace(dir, mapOf("_shared/${word()}" to "1.0.0")), "ru.easyway.contracts")
-        assertThat(project.extensions.getByType(PublishingExtension::class.java).publications.names, "Underscore directory was published as a contract")
+        assertThat(
+            project.extensions.getByType(PublishingExtension::class.java).publications.names,
+            "Underscore directory was published as a contract",
+        )
             .isEmpty()
     }
 
@@ -77,6 +85,30 @@ class ContractsPluginTest {
         val contract = contracts(workspace(dir, mapOf("$product/yandex-gpt" to "1.0.0")).resolve("docs/microservices")).single()
         assertThat(contract.pkg("ru.easyway.contracts"), "Package kept dashes of the service name")
             .isEqualTo("ru.easyway.contracts.$product.yandexgpt")
+    }
+
+    @Test
+    fun `package drops dashes from the product name`(@TempDir dir: File) {
+        val first = word()
+        val second = word()
+        val contract = contracts(workspace(dir, mapOf("$first-$second/${word()}" to "1.0.0")).resolve("docs/microservices")).single()
+        assertThat(contract.pkg("ru.easyway.contracts"), "Package kept dashes of the product name")
+            .startsWith("ru.easyway.contracts.$first$second.")
+    }
+
+    @Test
+    fun `two specs cannot share one contract name`(@TempDir dir: File) {
+        val first = word()
+        val second = word()
+        val tree = workspace(dir, mapOf("$first-$second/${word()}" to "1.0.0")).resolve("docs/microservices")
+        val clash = File(tree, "$first-$second").listFiles()!!.single().name
+        workspace(dir, mapOf("$first/$second-$clash" to "1.0.0"))
+        val result = runCatching { contracts(tree) }
+        val message = messages(result.exceptionOrNull())
+        assertThat(
+            message.contains("$first-$second") && message.contains("$second-$clash"),
+            "Failure did not name both clashing specs",
+        ).isTrue()
     }
 
     @Test

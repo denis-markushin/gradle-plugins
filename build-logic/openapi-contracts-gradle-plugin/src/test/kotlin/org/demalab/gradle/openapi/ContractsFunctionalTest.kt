@@ -6,6 +6,7 @@ import assertk.assertions.containsNone
 import assertk.assertions.containsOnly
 import assertk.assertions.doesNotContain
 import assertk.assertions.isEqualTo
+import assertk.assertions.isTrue
 import org.gradle.testkit.runner.GradleRunner
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.Timeout
@@ -32,7 +33,7 @@ class ContractsFunctionalTest {
 
     private fun word() = "a" + UUID.randomUUID().toString().take(6).filter { it.isLetter() }
 
-    private fun build(dir: File, product: String, service: String, version: String): File {
+    private fun write(dir: File, product: String, service: String, version: String) {
         File(dir, "settings.gradle.kts").writeText("rootProject.name = \"sample\"\n")
         File(dir, "build.gradle.kts").writeText(
             """
@@ -87,15 +88,20 @@ class ContractsFunctionalTest {
                       enum: [open, closed]
             """.trimIndent(),
         )
-        GradleRunner.create()
-            .withProjectDir(dir)
-            .withPluginClasspath()
-            .withArguments(
-                "${product}${service.replaceFirstChar { it.uppercase() }}Jar",
-                "${product}${service.replaceFirstChar { it.uppercase() }}SourcesJar",
-                "generatePomFileFor${product.replaceFirstChar { it.uppercase() }}${service.replaceFirstChar { it.uppercase() }}Publication",
-            )
-            .build()
+    }
+
+    private fun run(dir: File, vararg arguments: String) =
+        GradleRunner.create().withProjectDir(dir).withPluginClasspath().withArguments(*arguments).build()
+
+    private fun build(dir: File, product: String, service: String, version: String): File {
+        write(dir, product, service, version)
+        val name = "$product${service.replaceFirstChar { it.uppercase() }}"
+        run(
+            dir,
+            "${name}Jar",
+            "${name}SourcesJar",
+            "generatePomFileFor${product.replaceFirstChar { it.uppercase() }}${service.replaceFirstChar { it.uppercase() }}Publication",
+        )
         return File(dir, "build/libs/$product-$service-client-$version.jar")
     }
 
@@ -115,7 +121,8 @@ class ContractsFunctionalTest {
     fun `generated client has no suspend functions`(@TempDir dir: File) {
         val product = word()
         build(dir, product, "demo", "1.0.0")
-        val source = File(dir, "build/generated/openapi/$product-demo/src/main/kotlin/ru/easyway/contracts/$product/demo/api/DemoApi.kt").readText()
+        val source =
+            File(dir, "build/generated/openapi/$product-demo/src/main/kotlin/ru/easyway/contracts/$product/demo/api/DemoApi.kt").readText()
         assertThat(source, "Generated client declares suspend functions").doesNotContain("suspend ")
     }
 
@@ -143,7 +150,10 @@ class ContractsFunctionalTest {
     fun `pom declares spring web`(@TempDir dir: File) {
         val product = word()
         build(dir, product, "demo", "1.0.0")
-        assertThat(pom(dir, product).values("//*[local-name()='project']/*[local-name()='dependencies']/*/*[local-name()='artifactId']"), "Pom does not declare spring web").contains("spring-web")
+        assertThat(
+            pom(dir, product).values("//*[local-name()='project']/*[local-name()='dependencies']/*/*[local-name()='artifactId']"),
+            "Pom does not declare spring web",
+        ).contains("spring-web")
     }
 
     @Test
@@ -151,7 +161,10 @@ class ContractsFunctionalTest {
     fun `pom declares jackson annotations`(@TempDir dir: File) {
         val product = word()
         build(dir, product, "demo", "1.0.0")
-        assertThat(pom(dir, product).values("//*[local-name()='project']/*[local-name()='dependencies']/*/*[local-name()='artifactId']"), "Pom does not declare jackson annotations").contains("jackson-annotations")
+        assertThat(
+            pom(dir, product).values("//*[local-name()='project']/*[local-name()='dependencies']/*/*[local-name()='artifactId']"),
+            "Pom does not declare jackson annotations",
+        ).contains("jackson-annotations")
     }
 
     @Test
@@ -159,7 +172,10 @@ class ContractsFunctionalTest {
     fun `pom dependencies have compile scope`(@TempDir dir: File) {
         val product = word()
         build(dir, product, "demo", "1.0.0")
-        assertThat(pom(dir, product).values("//*[local-name()='project']/*[local-name()='dependencies']/*/*[local-name()='scope']"), "Pom dependencies are not all compile scoped").containsOnly("compile")
+        assertThat(
+            pom(dir, product).values("//*[local-name()='project']/*[local-name()='dependencies']/*/*[local-name()='scope']"),
+            "Pom dependencies are not all compile scoped",
+        ).containsOnly("compile")
     }
 
     @Test
@@ -167,7 +183,10 @@ class ContractsFunctionalTest {
     fun `pom imports the spring boot bom`(@TempDir dir: File) {
         val product = word()
         build(dir, product, "demo", "1.0.0")
-        assertThat(pom(dir, product).values("//*[local-name()='dependencyManagement']//*[local-name()='artifactId']"), "Pom does not import the spring boot bom").contains("spring-boot-dependencies")
+        assertThat(
+            pom(dir, product).values("//*[local-name()='dependencyManagement']//*[local-name()='artifactId']"),
+            "Pom does not import the spring boot bom",
+        ).contains("spring-boot-dependencies")
     }
 
     @Test
@@ -175,7 +194,9 @@ class ContractsFunctionalTest {
     fun `sources jar holds the generated client once`(@TempDir dir: File) {
         val product = word()
         build(dir, product, "demo", "1.0.0")
-        val names = ZipFile(File(dir, "build/libs/$product-demo-client-1.0.0-sources.jar")).use { zip -> zip.entries().asSequence().map { it.name }.toList() }
+        val names = ZipFile(File(dir, "build/libs/$product-demo-client-1.0.0-sources.jar")).use { zip ->
+            zip.entries().asSequence().map { it.name }.toList()
+        }
         assertThat(names.count { it.endsWith("api/DemoApi.kt") }, "Sources jar does not hold DemoApi exactly once").isEqualTo(1)
     }
 
@@ -184,7 +205,42 @@ class ContractsFunctionalTest {
     fun `generation writes no supporting files`(@TempDir dir: File) {
         val product = word()
         build(dir, product, "demo", "1.0.0")
-        val names = checkNotNull(File(dir, "build/generated/openapi/$product-demo").listFiles()) { "Generated directory is missing for $product" }.map { it.name }
+        val generated = File(dir, "build/generated/openapi/$product-demo")
+        val names = checkNotNull(generated.listFiles()) { "Generated directory is missing for $product" }.map { it.name }
         assertThat(names, "Generation wrote supporting files").containsNone("gradlew", "pom.xml", "README.md")
+    }
+
+    @Test
+    @Timeout(value = 10, unit = TimeUnit.MINUTES)
+    fun `assemble builds the contract jar`(@TempDir dir: File) {
+        val product = word()
+        write(dir, product, "demo", "1.0.0")
+        run(dir, "assemble")
+        assertThat(File(dir, "build/libs/$product-demo-client-1.0.0.jar").isFile, "Assemble did not build the contract jar").isTrue()
+    }
+
+    @Test
+    @Timeout(value = 10, unit = TimeUnit.MINUTES)
+    fun `check does not run kover`(@TempDir dir: File) {
+        write(dir, word(), "demo", "1.0.0")
+        assertThat(run(dir, "check", "--dry-run").output, "Check pulled kover onto generated code").doesNotContain("kover")
+    }
+
+    @Test
+    @Timeout(value = 10, unit = TimeUnit.MINUTES)
+    fun `editing a referenced schema file regenerates the model`(@TempDir dir: File) {
+        val product = word()
+        val field = word()
+        write(dir, product, "demo", "1.0.0")
+        val spec = File(dir, "docs/microservices/$product/demo/api/openapi/demo.yaml")
+        val head = spec.readText().substringBefore("components:")
+        spec.writeText(head + "components:\n  schemas:\n    Item:\n      ${'$'}ref: \"Item.yaml\"\n")
+        val part = File(spec.parentFile, "Item.yaml")
+        part.writeText("type: object\nrequired: [status]\nproperties:\n  status:\n    type: string\n")
+        run(dir, "${product}DemoGenerate")
+        part.writeText(part.readText() + "  $field:\n    type: string\n")
+        run(dir, "${product}DemoGenerate")
+        val model = File(dir, "build/generated/openapi/$product-demo/src/main/kotlin/ru/easyway/contracts/$product/demo/model/Item.kt")
+        assertThat(model.readText(), "Model did not pick up the edited schema file").contains(field)
     }
 }

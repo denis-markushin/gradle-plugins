@@ -1,5 +1,6 @@
 package org.demalab.gradle.openapi
 
+import org.eclipse.jgit.errors.MissingObjectException
 import org.eclipse.jgit.lib.Repository
 import org.eclipse.jgit.revwalk.RevTree
 import org.eclipse.jgit.revwalk.RevWalk
@@ -38,18 +39,24 @@ abstract class VerifyVersionsTask : DefaultTask() {
     @TaskAction
     fun verify() {
         val revision = base.orNull ?: throw GradleException("Property base is not set in project $path")
-        val gitDir = FileRepositoryBuilder().findGitDir(directory.get().asFile).gitDir
+        val git = FileRepositoryBuilder().findGitDir(directory.get().asFile).gitDir
             ?: throw GradleException("No git repository found above ${directory.get().asFile}")
-        FileRepositoryBuilder().setGitDir(gitDir).build().use { repository ->
+        FileRepositoryBuilder().setGitDir(git).build().use { repository ->
             val tree = tree(repository, revision)
             val offenders = contracts(root.get().asFile).filter { unbumped(repository, tree, it) }
-            if (offenders.isNotEmpty()) throw GradleException("Contracts changed without an info.version bump: ${offenders.map { it.artifact }}")
+            if (offenders.isNotEmpty()) {
+                throw GradleException("Contracts changed without an info.version bump: ${offenders.map { it.artifact }}")
+            }
         }
     }
 
     private fun tree(repository: Repository, revision: String): RevTree {
         val id = repository.resolve(revision) ?: throw GradleException("Revision $revision is not found in ${repository.directory}")
-        return RevWalk(repository).use { it.parseTree(id) }
+        return try {
+            RevWalk(repository).use { it.parseTree(id) }
+        } catch (failure: MissingObjectException) {
+            throw GradleException("Revision $revision is missing from the history of ${repository.directory}", failure)
+        }
     }
 
     private fun unbumped(repository: Repository, tree: RevTree, contract: Contract): Boolean {

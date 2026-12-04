@@ -7,6 +7,7 @@ import org.gradle.api.Project
 import org.gradle.api.publish.PublishingExtension
 import org.gradle.api.publish.maven.MavenPublication
 import org.gradle.api.publish.maven.tasks.PublishToMavenRepository
+import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.SourceSetContainer
 import org.gradle.api.tasks.bundling.Jar
 import org.gradle.kotlin.dsl.create
@@ -26,8 +27,9 @@ import org.openapitools.generator.gradle.plugin.tasks.GenerateTask
 abstract class ContractsPlugin : Plugin<Project> {
 
     override fun apply(target: Project): Unit = with(target) {
-        plugins.apply("org.demalab.kotlin")
+        plugins.apply("org.jetbrains.kotlin.jvm")
         plugins.apply("maven-publish")
+        extensions.getByType<KotlinJvmProjectExtension>().jvmToolchain(VersionCatalog.JAVA_VERSION)
         val settings = extensions.create<ContractsExtension>(ContractsExtension.NAME)
         settings.root.convention(layout.projectDirectory.dir("docs/microservices"))
         settings.packageRoot.convention(settings.group)
@@ -46,6 +48,7 @@ abstract class ContractsPlugin : Plugin<Project> {
         val sourceSet = extensions.getByType<SourceSetContainer>().create(contract.name)
         val output = layout.buildDirectory.dir("generated/openapi/${contract.product}-${contract.service}")
         val generate = tasks.register<GenerateTask>("${contract.name}Generate") {
+            inputs.dir(contract.spec.parentFile).withPathSensitivity(PathSensitivity.RELATIVE)
             generatorName.set(Generator.NAME)
             inputSpec.set(contract.spec.absolutePath)
             outputDir.set(output)
@@ -58,7 +61,8 @@ abstract class ContractsPlugin : Plugin<Project> {
             generateApiTests.set(false)
             generateModelTests.set(false)
         }
-        extensions.getByType<KotlinJvmProjectExtension>().sourceSets.getByName(contract.name).kotlin.srcDir(output.map { it.dir("src/main/kotlin") })
+        extensions.getByType<KotlinJvmProjectExtension>().sourceSets.getByName(contract.name).kotlin
+            .srcDir(output.map { it.dir("src/main/kotlin") })
         tasks.named("compile${contract.name.replaceFirstChar { it.uppercase() }}Kotlin") { dependsOn(generate) }
         dependencies.add("${contract.name}Implementation", dependencies.platform(VersionCatalog.SPRING_BOOT_BOM_DEP))
         RUNTIME.forEach { dependencies.add("${contract.name}Implementation", it) }
@@ -74,6 +78,7 @@ abstract class ContractsPlugin : Plugin<Project> {
             archiveClassifier.set("sources")
             from(sourceSet.allSource)
         }
+        tasks.named("assemble") { dependsOn(jar, sources) }
         extensions.getByType<PublishingExtension>().publications.create<MavenPublication>(contract.name) {
             groupId = group
             artifactId = contract.artifact

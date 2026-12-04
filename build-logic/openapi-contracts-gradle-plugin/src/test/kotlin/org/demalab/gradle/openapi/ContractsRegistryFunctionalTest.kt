@@ -84,6 +84,9 @@ class ContractsRegistryFunctionalTest {
 
     @Test
     fun `publish works with configuration cache`(@TempDir dir: File, @TempDir registry: File) {
-        assertThat(publish(dir, registry, "--configuration-cache"), "Configuration cache rejected the publish task").contains("Configuration cache entry stored")
+        assertThat(
+            publish(dir, registry, "--configuration-cache"),
+            "Configuration cache rejected the publish task",
+        ).contains("Configuration cache entry stored")
     }
 }

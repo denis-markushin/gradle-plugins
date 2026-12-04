@@ -9,12 +9,12 @@ buildConfig {
     packageName("org.demalab.gradle.openapi")
     useKotlinOutput { internalVisibility = true }
 
-    buildConfigField("OPENAPI_GENERATOR_VERSION", libs.versions.openapi.generator.get())
+    buildConfigField("JAVA_VERSION", libs.versions.java.get().toInt())
     buildConfigField("SPRING_BOOT_BOM_DEP", libs.spring.boot.dependencies.get().toString())
 }
 
 dependencies {
-    implementation(project(":kotlin"))
+    implementation(plugin(libs.plugins.kotlin.jvm))
     implementation(plugin(libs.plugins.openapi.generator))
     implementation(libs.snakeyaml)
     implementation(libs.jgit)
