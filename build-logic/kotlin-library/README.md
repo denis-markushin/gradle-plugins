@@ -1,10 +1,10 @@
 # kotlin-library
 
-[![Build](https://github.com/denis-markushin/gradle-plugins/actions/workflows/gradle-ci.yml/badge.svg)](https://github.com/denis-markushin/gradle-plugins/actions/workflows/gradle-ci.yml)
-[![Gradle Plugin Portal](https://img.shields.io/gradle-plugin-portal/v/org.demalab.kotlin-library?label=kotlin-library)](https://plugins.gradle.org/plugin/org.demalab.kotlin-library)
-
 - [What it configures](#what-it-configures)
 - [Installation](#installation)
+
+[![Build](https://github.com/denis-markushin/gradle-plugins/actions/workflows/gradle-ci.yml/badge.svg)](https://github.com/denis-markushin/gradle-plugins/actions/workflows/gradle-ci.yml)
+[![Gradle Plugin Portal](https://img.shields.io/gradle-plugin-portal/v/org.demalab.kotlin-library?label=kotlin-library)](https://plugins.gradle.org/plugin/org.demalab.kotlin-library)
 
 A lightweight convention plugin for reusable Kotlin library projects.
 
@@ -26,13 +26,13 @@ A lightweight convention plugin for reusable Kotlin library projects.
 ```kotlin
 // build.gradle.kts
 plugins {
-  id("org.demalab.kotlin-library") version "x.x.x"
+  id("org.demalab.kotlin-library") version "3.0.0"
 }
 ```
 
 ```groovy
 // build.gradle
 plugins {
-  id 'org.demalab.kotlin-library' version 'x.x.x'
+  id 'org.demalab.kotlin-library' version '3.0.0'
 }
 ```

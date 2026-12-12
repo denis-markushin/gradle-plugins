@@ -1,14 +1,14 @@
 # jooq-codegen
 
-[![Build](https://github.com/denis-markushin/gradle-plugins/actions/workflows/gradle-ci.yml/badge.svg)](https://github.com/denis-markushin/gradle-plugins/actions/workflows/gradle-ci.yml)
-[![Gradle Plugin Portal](https://img.shields.io/gradle-plugin-portal/v/org.demalab.jooq-codegen?label=jooq-codegen)](https://plugins.gradle.org/plugin/org.demalab.jooq-codegen)
-
 - [What it configures](#what-it-configures)
 - [Prerequisites](#prerequisites)
 - [Installation](#installation)
 - [Configuration](#configuration)
 - [Built-in defaults](#built-in-defaults)
 - [How it works](#how-it-works)
+
+[![Build](https://github.com/denis-markushin/gradle-plugins/actions/workflows/gradle-ci.yml/badge.svg)](https://github.com/denis-markushin/gradle-plugins/actions/workflows/gradle-ci.yml)
+[![Gradle Plugin Portal](https://img.shields.io/gradle-plugin-portal/v/org.demalab.jooq-codegen?label=jooq-codegen)](https://plugins.gradle.org/plugin/org.demalab.jooq-codegen)
 
 A convention plugin that generates jOOQ sources from a Liquibase changelog. It spins up a throwaway
 PostgreSQL container at codegen time (via Testcontainers JDBC), applies the changelog to it, and
@@ -48,14 +48,14 @@ The generated package is derived from the project `group` with dashes stripped
 ```kotlin
 // build.gradle.kts
 plugins {
-  id("org.demalab.jooq-codegen") version "x.x.x"
+  id("org.demalab.jooq-codegen") version "3.0.0"
 }
 ```
 
 ```groovy
 // build.gradle
 plugins {
-  id 'org.demalab.jooq-codegen' version 'x.x.x'
+  id 'org.demalab.jooq-codegen' version '3.0.0'
 }
 ```
 

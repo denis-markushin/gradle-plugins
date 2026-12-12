@@ -1,11 +1,11 @@
 # kotlin
 
-[![Build](https://github.com/denis-markushin/gradle-plugins/actions/workflows/gradle-ci.yml/badge.svg)](https://github.com/denis-markushin/gradle-plugins/actions/workflows/gradle-ci.yml)
-[![Gradle Plugin Portal](https://img.shields.io/gradle-plugin-portal/v/org.demalab.kotlin?label=kotlin)](https://plugins.gradle.org/plugin/org.demalab.kotlin)
-
 - [What it configures](#what-it-configures)
 - [Installation](#installation)
 - [Coverage](#coverage)
+
+[![Build](https://github.com/denis-markushin/gradle-plugins/actions/workflows/gradle-ci.yml/badge.svg)](https://github.com/denis-markushin/gradle-plugins/actions/workflows/gradle-ci.yml)
+[![Gradle Plugin Portal](https://img.shields.io/gradle-plugin-portal/v/org.demalab.kotlin?label=kotlin)](https://plugins.gradle.org/plugin/org.demalab.kotlin)
 
 A foundational Kotlin convention plugin. Applies `org.jetbrains.kotlin.jvm` and configures the JVM toolchain and compiler arguments. It is the shared baseline used by `org.demalab.kotlin-library` and
 `org.demalab.spring-service`; you can also apply it directly to any Kotlin/JVM project that does not need the higher-level
@@ -30,14 +30,14 @@ conventions.
 ```kotlin
 // build.gradle.kts
 plugins {
-  id("org.demalab.kotlin") version "x.x.x"
+  id("org.demalab.kotlin") version "3.0.0"
 }
 ```
 
 ```groovy
 // build.gradle
 plugins {
-  id 'org.demalab.kotlin' version 'x.x.x'
+  id 'org.demalab.kotlin' version '3.0.0'
 }
 ```
 

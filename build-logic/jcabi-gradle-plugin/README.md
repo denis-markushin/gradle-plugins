@@ -1,5 +1,11 @@
 # jcabi-gradle-plugin
 
+- [Requirements](#requirements)
+- [What the plugin does](#what-the-plugin-does)
+- [Installation](#installation)
+- [Usage](#usage)
+- [Further reading](#further-reading)
+
 [![Build](https://github.com/denis-markushin/gradle-plugins/actions/workflows/gradle-ci.yml/badge.svg)](https://github.com/denis-markushin/gradle-plugins/actions/workflows/gradle-ci.yml)
 [![Gradle Plugin Portal](https://img.shields.io/gradle-plugin-portal/v/org.demalab.jcabi)](https://plugins.gradle.org/plugin/org.demalab.jcabi)
 
@@ -23,13 +29,13 @@ the required dependencies automatically.
 
 ```kotlin
 plugins {
-  id("org.demalab.jcabi") version "x.x.x"
+  id("org.demalab.jcabi") version "3.0.0"
 }
 ```
 
 ```groovy
 plugins {
-  id 'org.demalab.jcabi' version 'x.x.x'
+  id 'org.demalab.jcabi' version '3.0.0'
 }
 ```
 
