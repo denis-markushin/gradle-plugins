@@ -1,5 +1,9 @@
 # spotless
 
+- [What it configures](#what-it-configures)
+- [Installation](#installation)
+- [Usage](#usage)
+
 [![Build](https://github.com/denis-markushin/gradle-plugins/actions/workflows/gradle-ci.yml/badge.svg)](https://github.com/denis-markushin/gradle-plugins/actions/workflows/gradle-ci.yml)
 [![Gradle Plugin Portal](https://img.shields.io/gradle-plugin-portal/v/org.demalab.spotless?label=spotless)](https://plugins.gradle.org/plugin/org.demalab.spotless)
 
@@ -26,14 +30,14 @@ Apply at the **root project level** in multi-module builds so that glob patterns
 ```kotlin
 // root build.gradle.kts
 plugins {
-  id("org.demalab.spotless") version "x.x.x"
+  id("org.demalab.spotless") version "3.0.0"
 }
 ```
 
 ```groovy
 // root build.gradle
 plugins {
-  id 'org.demalab.spotless' version 'x.x.x'
+  id 'org.demalab.spotless' version '3.0.0'
 }
 ```
 

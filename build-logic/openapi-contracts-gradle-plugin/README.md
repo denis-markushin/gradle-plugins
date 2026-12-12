@@ -1,8 +1,5 @@
 # openapi-contracts
 
-[![Build](https://github.com/denis-markushin/gradle-plugins/actions/workflows/gradle-ci.yml/badge.svg)](https://github.com/denis-markushin/gradle-plugins/actions/workflows/gradle-ci.yml)
-[![Gradle Plugin Portal](https://img.shields.io/gradle-plugin-portal/v/org.demalab.openapi-contracts?label=openapi-contracts)](https://plugins.gradle.org/plugin/org.demalab.openapi-contracts)
-
 - [What it configures](#what-it-configures)
 - [Spec layout](#spec-layout)
 - [Installation](#installation)
@@ -11,6 +8,9 @@
 - [Tasks](#tasks)
 - [Publishing](#publishing)
 - [Example](#example)
+
+[![Build](https://github.com/denis-markushin/gradle-plugins/actions/workflows/gradle-ci.yml/badge.svg)](https://github.com/denis-markushin/gradle-plugins/actions/workflows/gradle-ci.yml)
+[![Gradle Plugin Portal](https://img.shields.io/gradle-plugin-portal/v/org.demalab.openapi-contracts?label=openapi-contracts)](https://plugins.gradle.org/plugin/org.demalab.openapi-contracts)
 
 A convention plugin that turns every OpenAPI spec found under a docs tree into its own versioned client
 artifact. Each spec gets a generated blocking Spring HTTP interface client, a jar, a sources jar and a
@@ -48,14 +48,14 @@ Maven publication, so every service contract is released independently.
 ```kotlin
 // build.gradle.kts
 plugins {
-  id("org.demalab.openapi-contracts") version "x.x.x"
+  id("org.demalab.openapi-contracts") version "3.0.0"
 }
 ```
 
 ```groovy
 // build.gradle
 plugins {
-  id 'org.demalab.openapi-contracts' version 'x.x.x'
+  id 'org.demalab.openapi-contracts' version '3.0.0'
 }
 ```
 
@@ -145,7 +145,7 @@ A docs repository that publishes to a GitLab package registry from CI:
 ```kotlin
 // build.gradle.kts
 plugins {
-  id("org.demalab.openapi-contracts") version "x.x.x"
+  id("org.demalab.openapi-contracts") version "3.0.0"
 }
 
 openapiContracts {

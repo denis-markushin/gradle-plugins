@@ -1,13 +1,13 @@
 # spring-service
 
-[![Build](https://github.com/denis-markushin/gradle-plugins/actions/workflows/gradle-ci.yml/badge.svg)](https://github.com/denis-markushin/gradle-plugins/actions/workflows/gradle-ci.yml)
-[![Gradle Plugin Portal](https://img.shields.io/gradle-plugin-portal/v/org.demalab.spring-service?label=spring-service)](https://plugins.gradle.org/plugin/org.demalab.spring-service)
-
 - [What it configures](#what-it-configures)
 - [Installation](#installation)
 - [Configuration](#configuration)
 - [Resource token filtering](#resource-token-filtering)
 - [Test timeout](#test-timeout)
+
+[![Build](https://github.com/denis-markushin/gradle-plugins/actions/workflows/gradle-ci.yml/badge.svg)](https://github.com/denis-markushin/gradle-plugins/actions/workflows/gradle-ci.yml)
+[![Gradle Plugin Portal](https://img.shields.io/gradle-plugin-portal/v/org.demalab.spring-service?label=spring-service)](https://plugins.gradle.org/plugin/org.demalab.spring-service)
 
 An opinionated convention plugin for production-ready Spring Boot microservices. Applying it is equivalent to wiring together a curated set
 of plugins and dependencies that would otherwise require boilerplate configuration in every service.
@@ -47,14 +47,14 @@ pluginManagement {
 ```kotlin
 // build.gradle.kts
 plugins {
-  id("org.demalab.spring-service") version "x.x.x"
+  id("org.demalab.spring-service") version "3.0.0"
 }
 ```
 
 ```groovy
 // build.gradle
 plugins {
-  id 'org.demalab.spring-service' version 'x.x.x'
+  id 'org.demalab.spring-service' version '3.0.0'
 }
 ```
 
