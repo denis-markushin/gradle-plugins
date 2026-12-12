@@ -48,14 +48,14 @@ Maven publication, so every service contract is released independently.
 ```kotlin
 // build.gradle.kts
 plugins {
-  id("org.demalab.openapi-contracts") version "3.0.0"
+  id("org.demalab.openapi-contracts") version "3.1.0"
 }
 ```
 
 ```groovy
 // build.gradle
 plugins {
-  id 'org.demalab.openapi-contracts' version '3.0.0'
+  id 'org.demalab.openapi-contracts' version '3.1.0'
 }
 ```
 
@@ -145,7 +145,7 @@ A docs repository that publishes to a GitLab package registry from CI:
 ```kotlin
 // build.gradle.kts
 plugins {
-  id("org.demalab.openapi-contracts") version "3.0.0"
+  id("org.demalab.openapi-contracts") version "3.1.0"
 }
 
 openapiContracts {

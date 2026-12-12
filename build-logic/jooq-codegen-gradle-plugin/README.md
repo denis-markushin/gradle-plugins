@@ -48,14 +48,14 @@ The generated package is derived from the project `group` with dashes stripped
 ```kotlin
 // build.gradle.kts
 plugins {
-  id("org.demalab.jooq-codegen") version "3.0.0"
+  id("org.demalab.jooq-codegen") version "3.1.0"
 }
 ```
 
 ```groovy
 // build.gradle
 plugins {
-  id 'org.demalab.jooq-codegen' version '3.0.0'
+  id 'org.demalab.jooq-codegen' version '3.1.0'
 }
 ```
 

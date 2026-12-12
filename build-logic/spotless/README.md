@@ -30,14 +30,14 @@ Apply at the **root project level** in multi-module builds so that glob patterns
 ```kotlin
 // root build.gradle.kts
 plugins {
-  id("org.demalab.spotless") version "3.0.0"
+  id("org.demalab.spotless") version "3.1.0"
 }
 ```
 
 ```groovy
 // root build.gradle
 plugins {
-  id 'org.demalab.spotless' version '3.0.0'
+  id 'org.demalab.spotless' version '3.1.0'
 }
 ```
 

@@ -30,14 +30,14 @@ conventions.
 ```kotlin
 // build.gradle.kts
 plugins {
-  id("org.demalab.kotlin") version "3.0.0"
+  id("org.demalab.kotlin") version "3.1.0"
 }
 ```
 
 ```groovy
 // build.gradle
 plugins {
-  id 'org.demalab.kotlin' version '3.0.0'
+  id 'org.demalab.kotlin' version '3.1.0'
 }
 ```
 

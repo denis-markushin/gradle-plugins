@@ -47,14 +47,14 @@ pluginManagement {
 ```kotlin
 // build.gradle.kts
 plugins {
-  id("org.demalab.spring-service") version "3.0.0"
+  id("org.demalab.spring-service") version "3.1.0"
 }
 ```
 
 ```groovy
 // build.gradle
 plugins {
-  id 'org.demalab.spring-service' version '3.0.0'
+  id 'org.demalab.spring-service' version '3.1.0'
 }
 ```
 

@@ -29,13 +29,13 @@ the required dependencies automatically.
 
 ```kotlin
 plugins {
-  id("org.demalab.jcabi") version "3.0.0"
+  id("org.demalab.jcabi") version "3.1.0"
 }
 ```
 
 ```groovy
 plugins {
-  id 'org.demalab.jcabi' version '3.0.0'
+  id 'org.demalab.jcabi' version '3.1.0'
 }
 ```
 
